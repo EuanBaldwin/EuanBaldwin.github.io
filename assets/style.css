@@ -182,7 +182,7 @@ body.sub { padding-top: 64px; }   /* the bar plus a little air, so the page star
 }
 
 /* ---------- Project page ---------- */
-.project { padding: 0 var(--gutter); margin-bottom: clamp(40px, 7vh, 80px); }
+.project { padding: 0 var(--gutter); }
 .project .topline { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin: 0 0 .6rem; }
 .project .kicker { margin: 0; }
 .project .kicker a:hover { color: var(--accent); }
@@ -202,6 +202,7 @@ body.sub { padding-top: 64px; }   /* the bar plus a little air, so the page star
   padding: 1.25rem 0;
   border-bottom: 1px solid var(--rule);
 }
+.entries > div:last-child { border-bottom: 0; }
 .entries dt { margin: 0; font-weight: 600; }
 .entries dt .sub { display: block; margin-top: .25rem; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 400; color: var(--muted); }
 .entries dd { margin: 0; max-width: 40rem; }
@@ -212,7 +213,8 @@ body.sub { padding-top: 64px; }   /* the bar plus a little air, so the page star
 .entries a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; text-decoration-color: var(--muted); }
 .entries a:hover { color: var(--accent); text-decoration-color: var(--accent); }
 
-.links { margin: 2rem 0 0; font-size: 18px; font-weight: 600; line-height: 1.5; }
+.project .lede:has(+ .links) { margin-bottom: 1.25rem; }   /* the link belongs to the text above it */
+.links { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.5; }
 .links a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; text-decoration-color: var(--muted); transition: color .15s, text-decoration-color .15s; }
 .links a:hover { color: var(--accent); text-decoration-color: var(--accent); }
 .links a::after { content: " \2197"; color: var(--muted); font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 400; }
@@ -317,10 +319,11 @@ body.sub { padding-top: 64px; }   /* the bar plus a little air, so the page star
 @media (pointer: fine) { .stick { display: none; } }
 
 /* Project pages: prev/next, footer at the bottom */
-body { min-height: 100vh; display: flex; flex-direction: column; }
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+main:has(> .project), main > .project { flex: 1 0 auto; display: flex; flex-direction: column; }   /* fills the window, so prev/next can sit at the bottom of it */
 .foot { margin-top: auto; }
-/* Previous and next project, at the foot of a project page */
-.project .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem var(--gutter); margin-top: clamp(48px, 10vh, 120px); padding-top: 1.1rem; border-top: 1px solid var(--rule); }
+/* Previous and next project, in the bottom corners of a project page however short it is */
+.project .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem var(--gutter); align-items: end; margin-top: auto; padding-top: clamp(48px, 10vh, 120px); }
 .project .pager a { display: block; }
 .project .pager > span:empty { display: none; }
 .project .pager .next { text-align: right; grid-column: 2; }
