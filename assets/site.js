@@ -34,3 +34,14 @@
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.querySelectorAll('video[autoplay]').forEach(v => { v.autoplay = false; v.pause(); });
 })();
+// The back arrow returns to the place on the home page the visitor came from; for anyone who arrived another way it is a plain link home.
+(function () {
+  const back = document.querySelector('.home.back');
+  if (!back) return;
+  back.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || history.length < 2) return;
+    let from; try { from = new URL(document.referrer); } catch (err) { return; }
+    if (from.origin !== location.origin || !/^\/(index\.html)?$/.test(from.pathname)) return;
+    e.preventDefault(); history.back();
+  });
+})();
