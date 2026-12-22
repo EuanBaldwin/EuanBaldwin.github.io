@@ -163,7 +163,7 @@ for p, s in source.items():
         target = (p.parent / href).resolve()
         t = re.search(r'<h[23]>(.*?)</h[23]>', body, re.S)
         d = re.search(r'<p>(.*?)</p>', body, re.S)
-        w = re.search(r'<span class="when mono">(.*?)</span>', body, re.S)
+        w = re.search(r'<span class="when">(.*?)</span>', body, re.S)
         card = tuple(text(x.group(1)) if x else '' for x in (t, d, w))
         cards.setdefault(target, []).append((rel(p), card))
 for target, seen in cards.items():
