@@ -29,3 +29,8 @@
   if (!blurb || !('IntersectionObserver' in window)) { mark.classList.remove('away'); return; }
   new IntersectionObserver(([e]) => mark.classList.toggle('away', e.isIntersecting), { threshold: 0 }).observe(blurb);
 })();
+// The demo clip plays by itself, except for people who have asked their device for less motion.
+(function () {
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('video[autoplay]').forEach(v => { v.autoplay = false; v.pause(); });
+})();

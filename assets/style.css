@@ -36,7 +36,7 @@ body {
 a { color: inherit; text-decoration: none; }
 img { display: block; }
 .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
-.small { font-size: 11px; color: var(--muted); letter-spacing: 0.01em; }
+.small { font-size: 12px; color: var(--muted); letter-spacing: 0.01em; }
 
 /* ---------- Top ---------- */
 .top {
@@ -91,7 +91,7 @@ img { display: block; }
   transition: opacity .3s, transform .3s;
 }
 .bar.away { opacity: 0; transform: translateY(-100%); pointer-events: none; }
-body.sub { padding-top: 64px; }   /* the bar plus a little air, so the page starts below it */
+body.sub { padding-top: calc(52px + clamp(28px, 6vh, 56px)); }   /* the bar plus some air, so the page starts below it */
 
 /* ---------- Art band ---------- */
 .art {
@@ -168,10 +168,10 @@ body.sub { padding-top: 64px; }   /* the bar plus a little air, so the page star
 }
 .card img.contain { object-fit: contain; padding: 12%; }
 .card:hover img { opacity: .8; }
-.card h3, .card h2 { margin: .7rem 0 .15rem; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.card h3, .card h2 { margin: .7rem 0 .15rem; font-size: 16px; font-weight: 600; line-height: 1.3; }
 .card:hover h3, .card:hover h2 { color: var(--accent); }
-.card p { margin: 0 0 .3rem; color: var(--muted); font-size: 13px; line-height: 1.4; }
-.card .when { font-size: 11px; color: var(--muted); }
+.card p { margin: 0 0 .3rem; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.card .when { font-size: 12px; color: var(--muted); }
 
 /* ---------- Footer ---------- */
 .foot {
@@ -204,7 +204,7 @@ body.sub { padding-top: 64px; }   /* the bar plus a little air, so the page star
 }
 .entries > div:last-child { border-bottom: 0; }
 .entries dt { margin: 0; font-weight: 600; }
-.entries dt .sub { display: block; margin-top: .25rem; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 400; color: var(--muted); }
+.entries dt .sub { display: block; margin-top: .25rem; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 400; color: var(--muted); }
 .entries dd { margin: 0; max-width: 40rem; }
 .entries ul { margin: 0; padding-left: 1.1rem; }
 .entries li { margin-bottom: .35rem; }
@@ -228,7 +228,6 @@ body.sub { padding-top: 64px; }   /* the bar plus a little air, so the page star
 .figure img { width: 100%; height: auto; border-radius: 4px; background: var(--tile); }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 1100px) { .cards { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 800px) {
   .cards { grid-template-columns: repeat(2, 1fr); }
   .roles { grid-template-columns: 48px 1fr auto; }
@@ -296,7 +295,7 @@ body.sub { padding-top: 64px; }   /* the bar plus a little air, so the page star
 
 /* Driving hint for the rover */
 /* A caption for the hero art, with the driving hint under it; the hint fades once someone has driven */
-.drive-hint { position: absolute; right: var(--gutter); bottom: 0; margin: 0; z-index: 2; text-align: right; line-height: 1.6; pointer-events: none; }
+.drive-hint { font-size: 11px; position: absolute; right: var(--gutter); bottom: 0; margin: 0; z-index: 2; text-align: right; line-height: 1.6; pointer-events: none; }
 .drive-hint .what, .drive-hint .how { display: block; }
 .drive-hint .what { text-wrap: balance; }
 @media (max-width: 600px) { .drive-hint { left: var(--gutter); } }
@@ -339,11 +338,53 @@ main:has(> .project), main > .project { flex: 1 0 auto; display: flex; flex-dire
 .bar { padding-left: max(var(--gutter), calc((100% - var(--page)) / 2 + var(--gutter))); padding-right: max(var(--gutter), calc((100% - var(--page)) / 2 + var(--gutter))); }
 .drive-hint { right: max(var(--gutter), calc((100% - var(--page)) / 2 + var(--gutter))); }
 
-/* Degrees: on the four-column grid each spans two columns, photo the size of any other tile and the details beside it */
-@media (min-width: 1101px) {
-  .cards .card.edu { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr; column-gap: var(--gutter); align-content: start; }
-  .cards .card.edu img { grid-column: 1; grid-row: 1 / span 3; }
-  .cards .card.edu h3 { grid-column: 2; margin-top: 0; font-size: 17px; }
-  .cards .card.edu p, .cards .card.edu .when { grid-column: 2; }
+/* The two projects to look at first: twice the width of the rest */
+.card.feature { grid-column: span 2; }
+.card.feature img { aspect-ratio: 16 / 9; }
+.card.feature h3 { font-size: clamp(18px, 1.6vw, 22px); letter-spacing: -0.01em; margin-top: .9rem; }
+.card.feature p { font-size: 15px; max-width: 34em; }
+
+/* Project pages: words on the left, a picture on the right, then the story and its figures */
+/* Everything here sits on the home page's four columns */
+.project .head { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); align-items: start; margin-bottom: clamp(40px, 7vh, 72px); }
+.project .head.org { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.project .head.org > div { grid-column: span 3; }
+.project .head h1 { font-size: clamp(26px, 2.6vw, 38px); text-wrap: balance; }
+.project .head .meta { margin-bottom: 1.5rem; }
+.project .head .lede { margin-bottom: 1.25rem; }
+.shot { margin: 0; }
+.shot img, .shot video { display: block; width: 100%; height: auto; border-radius: 4px; background: var(--tile); }
+.shot figcaption { margin-top: .6rem; }
+.shot img.crop { aspect-ratio: 3 / 2; object-fit: cover; }
+.shot.logo img { aspect-ratio: 3 / 2; object-fit: contain; padding: var(--pad, 0); }
+.shot .tile { display: block; background: var(--tile); border-radius: 4px; overflow: hidden; }
+.shot .tile img { background: transparent; }
+.shot .plot { display: block; background: var(--tile); border-radius: 4px; overflow: hidden; isolation: isolate; }   /* a chart's own background drops out, leaving the tile */
+.shot .plot img { border-radius: 0; background: none; }
+.card .tile { isolation: isolate; }
+.shot .plot img, .tile .invertible { mix-blend-mode: multiply; }
+:root:not([data-theme="light"]) :is(.shot .plot img, .tile .invertible) { mix-blend-mode: screen; }
+.card p { text-wrap: pretty; }
+.shot img.dark { display: none; }
+:root:not([data-theme="light"]) .shot img.light { display: none; }
+:root:not([data-theme="light"]) .shot img.dark { display: block; }
+.shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gutter); margin-top: clamp(24px, 4vh, 40px); }
+.shots.n3 { grid-template-columns: repeat(3, 1fr); }
+.shots.n3 .shot > img { aspect-ratio: 16 / 9; object-fit: cover; }
+.entries dd { font-size: 16px; }
+@media (min-width: 801px) {
+  .entries > div { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gutter); }
+  .entries dd { grid-column: 2 / -1; }
+}
+@media (max-width: 800px) {
+  .project .head, .project .head.org, .shots, .shots.n3 { grid-template-columns: minmax(0, 1fr); }
+  .project .head { gap: 28px; }
+  .project .head.org > div { grid-column: auto; }
+  .shot.logo { display: none; }   /* a logo says nothing the heading doesn't, and it would push the text down */
 }
 
+/* Opening a project carries its picture across from the tile; browsers without this just load the page */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(*) { animation-duration: .35s; animation-timing-function: cubic-bezier(.2, 0, 0, 1); }
+}

@@ -23,8 +23,8 @@
 <link rel="icon" type="image/x-icon" href="../favicon.ico">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="preload" href="../assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/style.css?v=28">
-<script src="../assets/site.js?v=9" defer></script>
+<link rel="stylesheet" href="../assets/style.css?v=29">
+<script src="../assets/site.js?v=10" defer></script>
 </head>
 <body class="sub">
 <header class="bar">
@@ -51,13 +51,36 @@
 <main>
 
 <article class="project">
+  <div class="head">
+  <div>
   <div class="topline">
   <p class="kicker mono small"><a href="../index.html#robotics">Robotics &amp; AI</a></p>
   </div>
-  <h1><a href="10818421_cognitive_robotics_and_computer_vision_assignment.pdf" target="_blank" rel="noopener">Robotic object classification: deep learning vs local features</a></h1>
+  <h1>Robotic object classification: deep learning vs local features</h1>
   <p class="meta mono small">Coursework · MSc Robotics · 2025</p>
   <p class="lede">Deep-learning pipelines against local-feature ones on the same set of household objects, with <a href="https://arxiv.org/abs/1610.02391" target="_blank" rel="noopener">Grad-CAM</a> to see what the networks were actually looking at.</p>
   <p class="links"><a href="10818421_cognitive_robotics_and_computer_vision_assignment.pdf" target="_blank" rel="noopener">Report (PDF)</a></p>
+  </div>
+  <figure class="shot"><img style="view-transition-name:p-cognitive-robotics-cv" src="../assets/img/gradcam.webp" width="1000" height="666" alt="A heat map over a photo of a hand holding an object, brightest on the object"><figcaption class="mono small">Red marks what the network relied on most</figcaption></figure>
+  </div>
+  <dl class="entries">
+    <div>
+      <dt>The task</dt>
+      <dd>Tell ten kinds of object apart, from a book to a hairbrush, in 360,000 images taken by a humanoid robot as people showed it things.</dd>
+    </div>
+    <div>
+      <dt>The method</dt>
+      <dd>Train an older pipeline built on hand-designed features and a modern neural network (ResNet-50) on the same images, tuning both carefully so the comparison is fair.</dd>
+    </div>
+    <div>
+      <dt>The result</dt>
+      <dd>The neural network got 94.3% right against 67.7%, cutting errors by 82%.</dd>
+    </div>
+  </dl>
+  <div class="shots n2">
+    <figure class="shot"><span class="plot"><img class="invertible" src="../assets/img/work/classify-old.webp" width="1200" height="800" alt="Grid of true against predicted objects, with many mistakes off the diagonal" loading="lazy" decoding="async"></span><figcaption class="mono small">Older pipeline: 67.7% right. Off the diagonal is a mistake</figcaption></figure>
+    <figure class="shot"><span class="plot"><img class="invertible" src="../assets/img/work/classify-new.webp" width="1200" height="800" alt="The same grid with almost everything on the diagonal" loading="lazy" decoding="async"></span><figcaption class="mono small">Neural network: 94.3% right</figcaption></figure>
+  </div>
   <nav class="pager" aria-label="Neighbouring projects">
     <a class="prev" href="sensor_characterisation.html"><span class="mono small">← Previous</span><span class="title">Lidar sensor characterisation: RPLIDAR A2M12</span></a>
     <a class="next" href="path_planner.html"><span class="mono small">Next →</span><span class="title">A* path planner</span></a>
@@ -66,9 +89,9 @@
 
 </main>
 <footer class="foot mono small">
-  <span><a href="../license.html">Euan Baldwin</a></span>
+  <span><a href="../license.html">© 2026 Euan Baldwin</a></span>
   <span><a href="../credits.html">Image credits</a></span>
-  <span><a href="https://github.com/EuanBaldwin/EuanBaldwin.github.io" target="_blank" rel="noopener">2026</a></span>
+  <span><a href="https://github.com/EuanBaldwin/EuanBaldwin.github.io" target="_blank" rel="noopener">Source</a></span>
 </footer>
 <script data-goatcounter="https://euanbaldwin.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

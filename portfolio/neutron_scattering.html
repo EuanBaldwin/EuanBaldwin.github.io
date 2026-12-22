@@ -23,8 +23,8 @@
 <link rel="icon" type="image/x-icon" href="../favicon.ico">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="preload" href="../assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/style.css?v=28">
-<script src="../assets/site.js?v=9" defer></script>
+<link rel="stylesheet" href="../assets/style.css?v=29">
+<script src="../assets/site.js?v=10" defer></script>
 </head>
 <body class="sub">
 <header class="bar">
@@ -51,13 +51,37 @@
 <main>
 
 <article class="project">
+  <div class="head">
+  <div>
   <div class="topline">
   <p class="kicker mono small"><a href="../index.html#physics">Physics</a></p>
   </div>
-  <h1><a href="https://github.com/EuanBaldwin/computational-physics/blob/main/project3_10818421.ipynb" target="_blank" rel="noopener">Neutron scattering simulation</a></h1>
+  <h1>Neutron scattering simulation</h1>
   <p class="meta mono small">Computational physics · BSc Physics · 2023</p>
   <p class="lede">A Monte Carlo simulation of neutrons scattering through shielding materials, in Python, to see how transport depends on the medium.</p>
   <p class="links"><a href="https://github.com/EuanBaldwin/computational-physics/blob/main/project3_10818421.ipynb" target="_blank" rel="noopener">Notebook on GitHub</a></p>
+  </div>
+  <figure class="shot"><span style="view-transition-name:p-neutron-scattering" class="plot"><img class="invertible" src="../assets/img/neutron.webp" width="1200" height="800" alt="Coloured random paths bouncing between two slabs"></span><figcaption class="mono small">Neutrons finding their way through a slab</figcaption></figure>
+  </div>
+  <dl class="entries">
+    <div>
+      <dt>The method</dt>
+      <dd>Follow each neutron as it bounces at random until it is absorbed, reflected or gets through. Repeat for 10,000 neutrons, ten times over.</dd>
+    </div>
+    <div>
+      <dt>The result</dt>
+      <dd>Ten centimetres of water stops almost everything: 0.3% get through, against 28% for lead and 31% for graphite.</dd>
+    </div>
+    <div>
+      <dt>The catch</dt>
+      <dd>It only works if the random numbers are good. An old IBM generator looks random until you plot it in 3D, where its points fall into flat sheets.</dd>
+    </div>
+  </dl>
+  <div class="shots n3">
+    <figure class="shot"><span class="plot"><img class="invertible" src="../assets/img/work/neutron-bad-random.webp" width="1200" height="800" alt="Points in a cube falling into evenly spaced flat layers" loading="lazy" decoding="async"></span><figcaption class="mono small">The old IBM generator: not so random</figcaption></figure>
+    <figure class="shot"><span class="plot"><img class="invertible" src="../assets/img/work/neutron-good-random.webp" width="1200" height="800" alt="Points evenly filling a cube" loading="lazy" decoding="async"></span><figcaption class="mono small">The generator I used</figcaption></figure>
+    <figure class="shot"><span class="plot"><img class="invertible" src="../assets/img/work/neutron-water.webp" width="1200" height="800" alt="Curves of neutrons reflected, absorbed and transmitted against thickness" loading="lazy" decoding="async"></span><figcaption class="mono small">Thicker water lets fewer neutrons through</figcaption></figure>
+  </div>
   <nav class="pager" aria-label="Neighbouring projects">
     <a class="prev" href="particle_catalogue.html"><span class="mono small">← Previous</span><span class="title">Particle catalogue in C++</span></a>
     <a class="next" href="nea.html"><span class="mono small">Next →</span><span class="title">COVID-19 and deprivation in London</span></a>
@@ -66,9 +90,9 @@
 
 </main>
 <footer class="foot mono small">
-  <span><a href="../license.html">Euan Baldwin</a></span>
+  <span><a href="../license.html">© 2026 Euan Baldwin</a></span>
   <span><a href="../credits.html">Image credits</a></span>
-  <span><a href="https://github.com/EuanBaldwin/EuanBaldwin.github.io" target="_blank" rel="noopener">2026</a></span>
+  <span><a href="https://github.com/EuanBaldwin/EuanBaldwin.github.io" target="_blank" rel="noopener">Source</a></span>
 </footer>
 <script data-goatcounter="https://euanbaldwin.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
