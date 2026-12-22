@@ -23,8 +23,8 @@
 <link rel="icon" type="image/x-icon" href="../favicon.ico">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="preload" href="../assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/style.css?v=28">
-<script src="../assets/site.js?v=9" defer></script>
+<link rel="stylesheet" href="../assets/style.css?v=29">
+<script src="../assets/site.js?v=10" defer></script>
 </head>
 <body class="sub">
 <header class="bar">
@@ -51,13 +51,36 @@
 <main>
 
 <article class="project">
+  <div class="head">
+  <div>
   <div class="topline">
   <p class="kicker mono small"><a href="../index.html#physics">Physics</a></p>
   </div>
-  <h1><a href="dia_microlensing.pdf" target="_blank" rel="noopener">Difference-image photometry and gravitational microlensing</a></h1>
+  <h1>Difference-image photometry and gravitational microlensing</h1>
   <p class="meta mono small">BSc Physics project · 2024</p>
   <p class="lede">Hunting for microlensing events and novae in the Andromeda Galaxy with difference image analysis on archival Angstrom Project data.</p>
   <p class="links"><a href="dia_microlensing.pdf" target="_blank" rel="noopener">Report (PDF)</a></p>
+  </div>
+  <figure class="shot"><img style="view-transition-name:p-dia-microlensing" class="crop" src="../assets/img/andromeda.webp" width="1200" height="383" alt="A dense field of stars in the Andromeda Galaxy"><figcaption class="mono small">Part of the Andromeda Galaxy, seen by Hubble</figcaption></figure>
+  </div>
+  <dl class="entries">
+    <div>
+      <dt>The idea</dt>
+      <dd>When something dark passes in front of a star, its gravity bends the light and the star briefly brightens. That can reveal objects too faint to see.</dd>
+    </div>
+    <div>
+      <dt>The method</dt>
+      <dd>Subtract a clean reference image from each night’s image, so that only what changed is left. Done with a lab partner.</dd>
+    </div>
+    <div>
+      <dt>The result</dt>
+      <dd>The best candidate is about 2% of the Sun’s mass, which suggests a brown dwarf: too big to be a planet, too small to shine as a star. The uncertainty is large. We also found a nova.</dd>
+    </div>
+  </dl>
+  <div class="shots n2">
+    <figure class="shot"><img src="../assets/img/work/microlensing-map.webp" width="1200" height="800" alt="A starfield with four sources circled in green" loading="lazy" decoding="async"><figcaption class="mono small">What changed over time, with the four sources we studied circled</figcaption></figure>
+    <figure class="shot"><span class="plot"><img class="invertible" src="../assets/img/work/microlensing-curve.webp" width="1200" height="800" alt="Brightness over time with one tall, narrow spike" loading="lazy" decoding="async"></span><figcaption class="mono small">The brown dwarf candidate, brightening and fading</figcaption></figure>
+  </div>
   <nav class="pager" aria-label="Neighbouring projects">
     <a class="prev" href="lhcb.html"><span class="mono small">← Previous</span><span class="title">Matter–antimatter asymmetries at the LHC</span></a>
     <a class="next" href="particle_catalogue.html"><span class="mono small">Next →</span><span class="title">Particle catalogue in C++</span></a>
@@ -66,9 +89,9 @@
 
 </main>
 <footer class="foot mono small">
-  <span><a href="../license.html">Euan Baldwin</a></span>
+  <span><a href="../license.html">© 2026 Euan Baldwin</a></span>
   <span><a href="../credits.html">Image credits</a></span>
-  <span><a href="https://github.com/EuanBaldwin/EuanBaldwin.github.io" target="_blank" rel="noopener">2026</a></span>
+  <span><a href="https://github.com/EuanBaldwin/EuanBaldwin.github.io" target="_blank" rel="noopener">Source</a></span>
 </footer>
 <script data-goatcounter="https://euanbaldwin.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

@@ -23,8 +23,8 @@
 <link rel="icon" type="image/x-icon" href="../favicon.ico">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="preload" href="../assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/style.css?v=28">
-<script src="../assets/site.js?v=9" defer></script>
+<link rel="stylesheet" href="../assets/style.css?v=29">
+<script src="../assets/site.js?v=10" defer></script>
 </head>
 <body class="sub">
 <header class="bar">
@@ -51,24 +51,47 @@
 <main>
 
 <article class="project">
+  <div class="head">
+  <div>
   <div class="topline">
-  <p class="kicker mono small"><a href="../index.html#robotics">Robotics &amp; AI</a></p>
+  <p class="kicker mono small"><a href="../index.html#work">Work &amp; education</a></p>
   </div>
-  <h1><a href="https://karpathy.ai/zero-to-hero.html" target="_blank" rel="noopener">Neural Networks: Zero to Hero</a></h1>
+  <h1>Neural Networks: Zero to Hero</h1>
   <p class="meta mono small">Self-directed · 2026</p>
   <p class="lede">Andrej Karpathy’s course, worked through from scratch: micrograd, makemore and a small GPT, written without high-level libraries.</p>
   <p class="links"><a href="https://github.com/EuanBaldwin/nn-zero-to-hero" target="_blank" rel="noopener">Code on GitHub</a></p>
+  </div>
+  <figure class="shot"><img style="view-transition-name:p-nn-zero-to-hero" class="light" src="../assets/img/code-light.svg" width="1200" height="800" alt="Python code for one attention head of a transformer"><img style="view-transition-name:p-nn-zero-to-hero" class="dark" src="../assets/img/code.svg" width="1200" height="800" alt="Python code for one attention head of a transformer"><figcaption class="mono small">One attention head from the GPT</figcaption></figure>
+  </div>
+  <dl class="entries">
+    <div>
+      <dt>Micrograd</dt>
+      <dd>A tiny engine that works out how to nudge every number in a network to make it better.</dd>
+    </div>
+    <div>
+      <dt>Makemore</dt>
+      <dd>A series of models that learn from 32,033 real names, then make up new ones. Mine came up with Khalaysie, Jarynix and Nellara.</dd>
+    </div>
+    <div>
+      <dt>A small GPT</dt>
+      <dd>The same design as the big language models at miniature scale, trained on Shakespeare one character at a time.</dd>
+    </div>
+  </dl>
+  <div class="shots n2">
+    <figure class="shot"><span class="plot"><img class="invertible" src="../assets/img/work/letter-pairs.webp" width="1200" height="800" alt="A 27 by 27 grid shaded by how common each pair of letters is" loading="lazy" decoding="async"></span><figcaption class="mono small">How often each letter follows another in the names</figcaption></figure>
+    <figure class="shot"><span class="plot"><img class="invertible" src="../assets/img/work/training-loss.webp" width="1200" height="800" alt="A line falling steeply, then levelling off" loading="lazy" decoding="async"></span><figcaption class="mono small">Error falling as a makemore model trains</figcaption></figure>
+  </div>
   <nav class="pager" aria-label="Neighbouring projects">
-    <a class="prev" href="path_planner.html"><span class="mono small">← Previous</span><span class="title">A* path planner</span></a>
-    <a class="next" href="technical_ai_safety.html"><span class="mono small">Next →</span><span class="title">Technical AI safety course</span></a>
+    <a class="prev" href="technical_ai_safety.html"><span class="mono small">← Previous</span><span class="title">Technical AI safety course</span></a>
+    <a class="next" href="msc_dissertation.html"><span class="mono small">Next →</span><span class="title">Verifying an autonomous warehouse robot</span></a>
   </nav>
 </article>
 
 </main>
 <footer class="foot mono small">
-  <span><a href="../license.html">Euan Baldwin</a></span>
+  <span><a href="../license.html">© 2026 Euan Baldwin</a></span>
   <span><a href="../credits.html">Image credits</a></span>
-  <span><a href="https://github.com/EuanBaldwin/EuanBaldwin.github.io" target="_blank" rel="noopener">2026</a></span>
+  <span><a href="https://github.com/EuanBaldwin/EuanBaldwin.github.io" target="_blank" rel="noopener">Source</a></span>
 </footer>
 <script data-goatcounter="https://euanbaldwin.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
