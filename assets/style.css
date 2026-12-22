@@ -144,7 +144,7 @@ body.sub { padding-top: calc(52px + clamp(28px, 6vh, 56px)); }   /* the bar plus
 .foot { padding: clamp(32px, 6vh, 80px) var(--gutter) var(--gutter); }
 
 /* ---------- Project page ---------- */
-.project { padding: 0 var(--gutter); }
+.project { padding: 0 var(--gutter) clamp(48px, 9vh, 96px); }
 .project h1 { font-size: clamp(36px, 4.2vw, 60px); font-weight: 600; letter-spacing: -0.04em; margin: 0 0 1rem; line-height: 1.03; max-width: 18ch; text-wrap: balance; }
 .project .meta { margin: 0 0 clamp(24px, 4vh, 36px); font-size: 15px; color: var(--muted); text-wrap: balance; }
 .project h1 a { text-decoration: none; transition: color .15s; }
@@ -246,11 +246,6 @@ body.sub { padding-top: calc(52px + clamp(28px, 6vh, 56px)); }   /* the bar plus
 body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 main:has(> .project), main > .project { flex: 1 0 auto; display: flex; flex-direction: column; }   
 .foot { margin-top: auto; }
-/* The way on to the next page: the only thing at the bottom of a project page */
-.project .pager { display: flex; justify-content: flex-end; margin-top: auto; padding: clamp(56px, 10vh, 112px) 0 var(--gutter); font-size: 17px; font-weight: 600; }
-.project .pager a::after { content: " \2192"; }
-.project .pager a:hover { color: var(--accent); }
-
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* Page width: content stops growing at --page and sits in the middle; the bar lines its name and icons up with it */
