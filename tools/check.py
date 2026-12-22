@@ -71,10 +71,10 @@ for asset in ('style.css', 'site.js', 'lidar.js'):
         detail = '; '.join(f'v{v} on {len(ps)} page(s), e.g. {ps[0]}' for v, ps in seen.items())
         problems.append(f'{asset}: versions differ across pages ({detail})')
 
-# ---- the CSP hash matches the inline theme script ----
+# ---- the CSP hashes match the inline theme script and the page-preloading rule ----
 for p, s in source.items():
     csp = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', s)
-    inline = [m for m in re.findall(r'<script>(.*?)</script>', s, re.S)]
+    inline = [m for m in re.findall(r'<script(?: type="speculationrules")?>(.*?)</script>', s, re.S)]
     if not csp:
         problem(rel(p), 'no Content-Security-Policy meta tag')
         continue

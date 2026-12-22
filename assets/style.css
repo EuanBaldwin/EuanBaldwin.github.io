@@ -12,7 +12,6 @@
   --tile: #f4f4f3;
   --gutter: clamp(16px, 2.5vw, 32px);
   --measure: 36rem;
-  --round: 12px;
   --page: 1440px;   /* widest the content gets, gutters included; the hero's art still spans the screen */
 }
 /* Dark is the default; the toggle stores "light" to opt out. The base tokens above are the light set. */
@@ -36,7 +35,7 @@ body {
 }
 a { color: inherit; text-decoration: none; }
 img { display: block; }
-.mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+.mono, .label, .when { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
 .small { font-size: 13px; color: var(--muted); }
 
 /* ---------- Top ---------- */
@@ -115,16 +114,15 @@ body.sub { padding-top: calc(52px + clamp(28px, 6vh, 56px)); }   /* the bar plus
 .hero canvas.page { position: absolute; }
 
 /* ---------- Groups ---------- */
-.group { padding: 0 var(--gutter); margin-bottom: clamp(72px, 13vh, 152px); }
-.label { margin: 0 0 clamp(20px, 2.2vw, 32px); font-size: clamp(28px, 3.2vw, 46px); font-weight: 600; line-height: 1.05; letter-spacing: -0.035em; }
+.group { padding: 0 var(--gutter); margin-bottom: clamp(56px, 9vh, 104px); }
+.label { margin: 0 0 1rem; font-size: 13px; font-weight: 400; letter-spacing: .01em; }
 
-#work { padding-top: clamp(20px, 3vh, 36px); }   /* clear of the caption at the foot of the hero */
 
 /* Project cards */
 .cards {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: clamp(28px, 3.4vw, 48px) var(--gutter);
+  gap: clamp(28px, 2.5vw, 36px) var(--gutter);
 }
 .card { display: block; min-width: 0; }
 .card img {
@@ -133,15 +131,14 @@ body.sub { padding-top: calc(52px + clamp(28px, 6vh, 56px)); }   /* the bar plus
   aspect-ratio: 3 / 2;
   object-fit: cover;
   background: var(--tile);
-  border-radius: var(--round);
 }
 .card img.contain { object-fit: contain; padding: 12%; }
-.card > img, .card > .tile { transition: transform .5s cubic-bezier(.2, 0, 0, 1); }
-.card:hover > img, .card:hover > .tile { transform: scale(1.02); }
-.card h3, .card h2 { margin: .7rem 0 .15rem; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.card > img, .card > .tile { transition: opacity .2s; }
+.card:hover > img, .card:hover > .tile { opacity: .8; }
+.card h3, .card h2 { margin: .7rem 0 .15rem; font-size: 15px; font-weight: 600; line-height: 1.3; }
 .card:hover h3, .card:hover h2 { color: var(--accent); }
-.card p { margin: 0 0 .3rem; color: var(--muted); font-size: 14px; line-height: 1.4; }
-.card .when { font-size: 13px; color: var(--muted); }
+.card p { margin: 0 0 .3rem; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.card .when { font-size: 11px; color: var(--muted); }
 
 /* ---------- Footer ---------- */
 .foot { padding: clamp(32px, 6vh, 80px) var(--gutter) var(--gutter); }
@@ -165,6 +162,7 @@ body.sub { padding-top: calc(52px + clamp(28px, 6vh, 56px)); }   /* the bar plus
 
 
 /* ---------- Responsive ---------- */
+@media (max-width: 1100px) { .cards { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 800px) {
   .cards { grid-template-columns: repeat(2, 1fr); }
 }
@@ -189,7 +187,6 @@ body.sub { padding-top: calc(52px + clamp(28px, 6vh, 56px)); }   /* the bar plus
 /* Work tiles: logo on a tile, text left-aligned like the project cards */
 .cards.orgs .card img.contain { padding: var(--pad, 22%); }
 .cards.orgs div.card:hover h3 { color: inherit; }
-.cards.orgs .card h3 { margin-top: .9rem; }
 
 /* Credits */
 .credits { padding: 0 var(--gutter); margin-bottom: clamp(40px, 7vh, 80px); }
@@ -215,17 +212,13 @@ body.sub { padding-top: calc(52px + clamp(28px, 6vh, 56px)); }   /* the bar plus
 .project .cards { margin: clamp(40px, 7vh, 72px) 0; }
 
 /* A tile wrapper for images that get a dark-mode filter: the filter must not touch the tile itself */
-.card .tile { display: block; aspect-ratio: 3 / 2; background: var(--tile); border-radius: var(--round); overflow: hidden; }
+.card .tile { display: block; aspect-ratio: 3 / 2; background: var(--tile); overflow: hidden; }
 .card .tile img { background: transparent; }
-/* SAIF, in its own colour */
-:is(.card, .shot) .tile.brand { background: #566c6c; }
-:is(.card, .shot) .tile.brand img { filter: brightness(0) invert(1); }
 
 /* Driving hint for the rover */
-/* A caption for the hero art, with the driving hint under it; the hint fades once someone has driven */
+/* The driving hint at the foot of the hero; it fades once someone has driven */
 .drive-hint { font-size: 11px; position: absolute; right: var(--gutter); bottom: 0; margin: 0; z-index: 2; text-align: right; line-height: 1.6; pointer-events: none; }
-.drive-hint .what, .drive-hint .how { display: block; }
-.drive-hint .what { text-wrap: balance; }
+.drive-hint .how { display: block; }
 @media (max-width: 600px) { .drive-hint { left: var(--gutter); } }
 .drive-hint .how { opacity: .8; transition: opacity .6s; }
 .hero.driven .drive-hint .how { opacity: 0; }
@@ -256,12 +249,6 @@ main:has(> .project), main > .project { flex: 1 0 auto; display: flex; flex-dire
 .bar { padding-left: max(var(--gutter), calc((100% - var(--page)) / 2 + var(--gutter))); padding-right: max(var(--gutter), calc((100% - var(--page)) / 2 + var(--gutter))); }
 .drive-hint { right: max(var(--gutter), calc((100% - var(--page)) / 2 + var(--gutter))); }
 
-/* The two jobs to look at first: twice the width of the rest */
-.card.feature { grid-column: span 2; }
-.card.feature img, .card.feature .tile { aspect-ratio: 16 / 9; }
-.card.feature h3 { font-size: clamp(20px, 2vw, 28px); letter-spacing: -0.02em; margin-top: 1rem; }
-.card.feature p { font-size: 15px; max-width: 34em; }
-
 /* Project pages are two columns and nothing else: words on the left, pictures on the right. The words stay put while the pictures scroll. */
 .project .spread { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); align-items: start; }
 .project .text .lede, .project .body { max-width: 36rem; }
@@ -276,14 +263,14 @@ main:has(> .project), main > .project { flex: 1 0 auto; display: flex; flex-dire
 .pics { display: grid; gap: var(--gutter); }
 @media (min-width: 801px) and (min-height: 700px) { .project .text { position: sticky; top: calc(52px + clamp(28px, 6vh, 56px)); } }
 .shot { margin: 0; }
-.shot img, .shot video { display: block; width: 100%; height: auto; border-radius: var(--round); background: var(--tile); }
+.shot img, .shot video { display: block; width: 100%; height: auto; background: var(--tile); }
 .shot figcaption { margin-top: .6rem; }
 .shot img.crop { aspect-ratio: 3 / 2; object-fit: cover; }
 .shot.logo img { aspect-ratio: 3 / 2; object-fit: contain; padding: var(--pad, 0); }
-.shot .tile { display: block; background: var(--tile); border-radius: var(--round); overflow: hidden; }
+.shot .tile { display: block; background: var(--tile); overflow: hidden; }
 .shot .tile img { background: transparent; }
-.shot .plot { display: block; background: var(--tile); border-radius: var(--round); overflow: hidden; isolation: isolate; }   /* a chart's own background drops out, leaving the tile */
-.shot .plot img { border-radius: 0; background: none; }
+.shot .plot { display: block; background: var(--tile); overflow: hidden; isolation: isolate; }   /* a chart's own background drops out, leaving the tile */
+.shot .plot img { background: none; }
 .card .tile { isolation: isolate; }
 .shot .plot img, .tile .invertible { mix-blend-mode: multiply; }
 :root:not([data-theme="light"]) :is(.shot .plot img, .tile .invertible) { mix-blend-mode: screen; }
@@ -297,11 +284,21 @@ main:has(> .project), main > .project { flex: 1 0 auto; display: flex; flex-dire
   .project .body { order: 2; margin-top: 0; }
   .pics > .shot:first-child { order: 1; }
   .pics > .shot + .shot { order: 3; }
-  .shot.logo { display: none; }   /* a logo says nothing the heading doesn't, and it would push the text down */
 }
 
 /* Opening a project carries its picture across from the tile; browsers without this just load the page.
-   The rule that turns it on is in each page's <head>, so it is there in time when going back. */
+   The rule that turns it on is in each page's <head>, so it is there in time when going back; site.js names the
+   one picture that moves. It starts gently, stays above everything, and the words change over underneath it. */
 @media (prefers-reduced-motion: no-preference) {
-  ::view-transition-group(*) { animation-duration: .35s; animation-timing-function: cubic-bezier(.2, 0, 0, 1); }
+  ::view-transition-group(*) { animation-duration: .52s; animation-timing-function: cubic-bezier(.5, 0, .1, 1); }
+  ::view-transition-group(pic) { z-index: 1; }
+  ::view-transition-image-pair(pic) { isolation: auto; overflow: hidden; }
+  ::view-transition-old(pic), ::view-transition-new(pic) { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; }
+  ::view-transition-old(pic):not(:only-child) { animation: none; opacity: 1; }
+  ::view-transition-new(pic):not(:only-child) { animation-duration: .3s; animation-timing-function: ease-in-out; }
+  ::view-transition-old(root) { animation-duration: .16s; animation-timing-function: ease-out; }
+  ::view-transition-new(root) { animation-duration: .34s; animation-delay: .12s; animation-timing-function: ease-out; animation-fill-mode: both; }
+  /* the light/dark switch: one plain fade of the whole page */
+  :root.theming [style*="view-transition-name"] { view-transition-name: none !important; }
+  :root.theming::view-transition-old(root), :root.theming::view-transition-new(root) { animation-duration: .35s; animation-delay: 0s; animation-timing-function: ease; }
 }
