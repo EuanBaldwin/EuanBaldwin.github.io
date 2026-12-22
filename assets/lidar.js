@@ -11,11 +11,12 @@
 // blurs out, as the real sensor's does. Under the points, a faint occupancy map remembers what
 // the lidar has seen and forgets it again after about half a minute.
 //
-// The rover works through a fixed list of goals that sweep back and forth across the network.
-// Each goal is a pose (the arrow). For each one it plans the shortest route on a costmap that keeps
-// it clear of the nodes (A*, straightened across open space, corners rounded, arriving lined up with
-// the arrow), follows it with regulated pure pursuit, which slows it on tight curves so it sweeps
-// round them, then turns on the spot to face the arrow before moving on. The dashed line is that plan.
+// The rover works through a fixed list of goals that sweep back and forth across the network. A* on a
+// costmap finds the way between them, keeping clear of the nodes, and that rough line is then relaxed like
+// a bent strip of spring steel, across several goals at once, so the rover flows through each goal instead
+// of stopping at it. What it has been shown to be doing never changes: only the part beyond the goal ahead
+// is still open to change. A speed profile slows it for bends, and it has weight: it takes time to speed up,
+// brake and start turning. The dashed line is the route to the next goal, and the arrow the pose it will have there.
 //
 // The canvas is pinned to the viewport (or, on touch devices, covers the whole page) and
 // everything is kept in the hero's own coordinates, so the rover can also be driven off the
@@ -158,65 +159,131 @@
     for (let i = 0; i <= n; i++) if (costAt(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) > max) return false;
     return true;
   }
-  const chaikinOpen = p => { if (p.length < 3) return p; const o = [p[0]]; for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } o.push(p[p.length - 1]); return o; };
-  // each goal is a pose: a point and a heading (the arrow drawn on it). The heading follows the smooth curve through
-  // the goal, halfway between the way in and the way out, so the turn is shared between arriving and leaving
-  let yawOf = [];
-  function tangentYaw(i) {
-    const g = goals[i], n = goals[nextGoal(i)], p = cameFrom >= 0 ? goals[cameFrom] : [start.x, start.y];   // where it actually came from
-    const ax = g[0] - p[0], ay = g[1] - p[1], bx = n[0] - g[0], by = n[1] - g[1], la = Math.hypot(ax, ay) || 1, lb = Math.hypot(bx, by) || 1;
-    const tx = ax / la + bx / lb, ty = ay / la + by / lb;
-    return Math.hypot(tx, ty) < 0.2 ? Math.atan2(by, bx) : Math.atan2(ty, tx);
-  }
-  const goalYaw = i => yawOf[i] ?? tangentYaw(i);
-  function plan(i) {
-    const goal = goals[i];
-    let yaw = goalYaw(i);
-    let fx = rover.x, fy = rover.y;
-    const pre = [[fx, fy]];
-    // off the block (hand-driven down the page), head straight back to the nearest free spot on it first
-    if (costAt(fx, fy) === Infinity) {
-      const [gx, gy] = nearestFree(Math.floor(fx / PC), Math.floor(fy / PC));
-      fx = (gx + 0.5) * PC; fy = (gy + 0.5) * PC; pre.push([fx, fy]);
-    }
-    // start a little ahead along the heading, so the plan leaves the way the rover is already facing
-    const lx = fx + Math.cos(rover.heading) * 18 * sc, ly = fy + Math.sin(rover.heading) * 18 * sc;
-    const lead = pre.length === 1 && costAt(lx, ly) !== Infinity && lineOK([fx, fy], [lx, ly], 1e9);
-    // arrive lined up with the goal's arrow: route to a point just behind the goal on that line, then straight in
-    let ap = null;
-    for (const d of [40, 28, 16]) {
-      const q = [goal[0] - Math.cos(yaw) * d * sc, goal[1] - Math.sin(yaw) * d * sc];
-      if (costAt(q[0], q[1]) !== Infinity && lineOK(q, goal, 1e9)) { ap = q; break; }
-    }
-    const approach = !!ap, end = approach ? ap : goal;
-    const raw = astar(lead ? lx : fx, lead ? ly : fy, end[0], end[1]);
-    if (!raw) return null;
-    raw[raw.length - 1] = [end[0], end[1]];
-    const pulled = [raw[0]];                        // straighten: jump to the furthest point in clear sight through cheap space
+  // The route is a smooth curve (a uniform cubic B-spline) held as control points about 8 px apart. The rover's
+  // state is where it is along that curve; goalAt says which control point belongs to which goal.
+  const HORIZON = 3;   // goals planned ahead: enough that the bend at the next one already allows for the one after
+  function leg(a, b) {   // a rough way from a to b: A*, straightened across open space, then evenly spaced points
+    const raw = astar(a[0], a[1], b[0], b[1]);
+    if (!raw) return [b];
+    raw[0] = a; raw[raw.length - 1] = b;
+    const pulled = [raw[0]];
     for (let i = 0; i < raw.length - 1;) {
       let j = raw.length - 1;
       while (j > i + 1 && !lineOK(raw[i], raw[j], 9)) j--;
       pulled.push(raw[j]); i = j;
     }
-    let pts = pre.concat(lead ? pulled : pulled.slice(1));
-    if (approach) pts.push([goal[0], goal[1]]);
-    else if (yawOf[i] === undefined && pts.length > 1) {
-      // no room to come in along that heading (a goal at the edge of the block): take the heading it can arrive on
-      const a = pts[pts.length - 2]; yaw = yawOf[i] = Math.atan2(goal[1] - a[1], goal[0] - a[0]);
+    const out = [];
+    for (let i = 1; i < pulled.length; i++) {
+      const p = pulled[i - 1], q = pulled[i], m = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / (8 * sc)));
+      for (let k = 1; k <= m; k++) out.push([p[0] + (q[0] - p[0]) * k / m, p[1] + (q[1] - p[1]) * k / m]);
     }
-    if (yawOf[i] === undefined) yawOf[i] = yaw;   // keep this visit's heading steady across replans
-    for (let k = 0; k < 3; k++) { const s = chaikinOpen(pts); if (s.every(p => costAt(p[0], p[1]) !== Infinity || p === s[0])) pts = s; else break; }
-    const outp = [pts[0]];
-    for (let i = 1; i < pts.length; i++) {
-      const a = outp[outp.length - 1], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      if (L < 2) continue;
-      const m = Math.floor(L / 2); for (let s = 1; s <= m; s++) outp.push([a[0] + (b[0] - a[0]) * s / m, a[1] + (b[1] - a[1]) * s / m]);
+    return out;
+  }
+  // Shape the points from index `from` on like a strip of spring steel: stiff (so bends are wide), slightly stretched
+  // (so it doesn't wander), tied loosely to the goals and held off the nodes. For given ties that shape is the solution
+  // of a banded linear system, so it is solved outright, then again a few times as the nodes it touches change.
+  const STIFF = 60, HOLD_GOAL = 0.7;   // stiffness against stretch: bends spread over about sqrt(60) points, or 60 px
+  function relax(P, from, goalAt) {
+    const keep = R + ROVER.r + 6 * sc, ease = keep + 8 * sc, edge = 24 * sc;
+    for (let round = 0; round < 3; round++) {
+      const n = P.length, m = n - from, tie = new Map(goalAt.map(g => [g.k, goals[g.i]])), inside = P.map(p => p[0] >= 0 && p[0] <= W && p[1] >= 0 && p[1] <= H);
+      if (m < 3) return;
+      for (const g of goalAt) {   // where it doubles back at a goal, hold the two sides apart so it swings round instead of folding
+        const k = g.k, o = goals[g.i];
+        if (g.back === undefined && k >= 7 && k + 24 < n) {
+          const a = P[k - 7], c = P[k + 7], ax = o[0] - a[0], ay = o[1] - a[1], bx = c[0] - o[0], by = c[1] - o[1], la = Math.hypot(ax, ay) || 1, lb = Math.hypot(bx, by) || 1;
+          g.back = null;
+          if ((ax * bx + ay * by) / (la * lb) < -0.3) {
+            let ux = ax / la - bx / lb, uy = ay / la - by / lb; const lu = Math.hypot(ux, uy) || 1; ux /= lu; uy /= lu;
+            const a2 = P[Math.max(0, k - 24)], c2 = P[Math.min(n - 1, k + 24)];   // further back and on, where the two ways are clearly apart
+            const side = (a2[0] - c2[0]) * -uy + (a2[1] - c2[1]) * ux < 0 ? -1 : 1, put = z => [o[0] - ux * 24 * sc - uy * z * 25 * sc, o[1] - uy * 24 * sc + ux * z * 25 * sc];
+            g.back = [put(side), put(-side)];   // the nodes and the edges still push it clear if there is less room than this
+          }
+        }
+        if (g.back) { if (k - 5 >= from) tie.set(k - 5, g.back[0]); if (k + 5 < n) tie.set(k + 5, g.back[1]); }
+      }
+      for (let it = 0; it < 14; it++) {
+        const sol = [0, 1].map(c => {
+          const a = new Float64Array(m), b = new Float64Array(m), d = new Float64Array(m), r = new Float64Array(m);   // the diagonal, the two beside it, the right-hand side
+          const row = (idx, co, wt) => {   // add wt * (sum of co * p)^2
+            for (let u = 0; u < idx.length; u++) { const iu = idx[u] - from; if (iu < 0) continue;
+              for (let v = 0; v < idx.length; v++) { const iv = idx[v] - from, k = wt * co[u] * co[v];
+                if (iv < 0) r[iu] -= k * P[idx[v]][c]; else if (iv === iu) a[iu] += k; else if (iv === iu + 1) b[iu] += k; else if (iv === iu + 2) d[iu] += k; } }
+          };
+          for (let i = Math.max(1, from); i < n; i++) row([i - 1, i], [-1, 1], 1);
+          for (let i = Math.max(1, from - 1); i < n - 1; i++) row([i - 1, i, i + 1], [1, -2, 1], STIFF);
+          for (let i = from; i < n; i++) {
+            const k = i - from, p = P[i], g = tie.get(i), pull = (wt, to) => { a[k] += wt; r[k] += wt * to; };
+            if (g) pull(HOLD_GOAL, g[c]);
+            for (const q of nodes) {
+              const dx = p[0] - q.x, dy = p[1] - q.y, dd = Math.hypot(dx, dy) || 1e-6;
+              if (dd < ease) pull(dd < keep ? 25 : 3, c ? q.y + dy / dd * ease : q.x + dx / dd * ease);
+            }
+            const top = (c ? H : W) - edge;
+            if (inside[i] && p[c] < edge + 1) pull(6, edge + 1); else if (inside[i] && p[c] > top - 1) pull(6, top - 1);
+          }
+          for (let i = 0; i < m; i++) {   // factorise and solve (LDL', two bands)
+            if (i + 1 < m) { const f = b[i] / a[i]; a[i + 1] -= f * b[i]; if (i + 2 < m) b[i + 1] -= f * d[i]; r[i + 1] -= f * r[i]; }
+            if (i + 2 < m) { const f = d[i] / a[i]; a[i + 2] -= f * d[i]; r[i + 2] -= f * r[i]; }
+          }
+          for (let i = m - 1; i >= 0; i--) r[i] = (r[i] - (i + 1 < m ? b[i] * r[i + 1] : 0) - (i + 2 < m ? d[i] * r[i + 2] : 0)) / a[i];
+          return r;
+        });
+        for (let k = 0; k < m; k++) { const p = P[from + k]; P[from + k] = [p[0] + (sol[0][k] - p[0]) * 0.8, p[1] + (sol[1][k] - p[1]) * 0.8]; }
+      }
+      if (round === 2) break;
+      // space the points out evenly again before the next round
+      const st = 8 * sc, out = [], spots = new Map(goalAt.map(g => [g.k, g])); let last = P[from - 1], need = st;
+      for (let i = from; i < n; i++) {
+        let L = Math.hypot(P[i][0] - last[0], P[i][1] - last[1]);
+        while (L >= need) { const f = need / L; last = [last[0] + (P[i][0] - last[0]) * f, last[1] + (P[i][1] - last[1]) * f]; out.push(last); L -= need; need = st; }
+        need -= L; last = P[i];
+        const g = spots.get(i); if (g) g.k = from + Math.max(0, out.length - 1);
+      }
+      P.length = from; P.push(...out); goalAt[goalAt.length - 1].k = P.length - 1;
     }
-    // carry on a little past the goal along its arrow: the controller aims ahead of itself, so on the last
-    // stretch it then steers along the arrow instead of cutting in to the goal point (this part isn't drawn)
-    outp.goalAt = outp.length - 1;
-    for (let d = 2; d <= 30 * sc; d += 2) outp.push([goal[0] + Math.cos(yaw) * d, goal[1] + Math.sin(yaw) * d]);
-    return outp;
+  }
+  function sample(P) {   // the curve every 2 px or so, with its heading, curvature and how fast it can be taken
+    const o = [], per = 4, n = P.length, at = i => i < 0 ? [2 * P[0][0] - P[1][0], 2 * P[0][1] - P[1][1]] : i >= n ? [2 * P[n - 1][0] - P[n - 2][0], 2 * P[n - 1][1] - P[n - 2][1]] : P[i];
+    for (let i = 0; i < n - 1; i++) {
+      const a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2);
+      for (let k = 0; k < per; k++) {
+        const u = k / per, u2 = u * u, u3 = u2 * u;
+        const b0 = (1 - 3 * u + 3 * u2 - u3) / 6, b1 = (4 - 6 * u2 + 3 * u3) / 6, b2 = (1 + 3 * u + 3 * u2 - 3 * u3) / 6, b3 = u3 / 6;
+        const d0 = -(1 - u) * (1 - u) / 2, d1 = (3 * u2 - 4 * u) / 2, d2 = (1 + 2 * u - 3 * u2) / 2, d3 = u2 / 2;
+        const e0 = 1 - u, e1 = 3 * u - 2, e2 = 1 - 3 * u, e3 = u;
+        const f = j => [b0 * a[j] + b1 * b[j] + b2 * c[j] + b3 * d[j], d0 * a[j] + d1 * b[j] + d2 * c[j] + d3 * d[j], e0 * a[j] + e1 * b[j] + e2 * c[j] + e3 * d[j]];
+        const X = f(0), Y = f(1), sp = Math.hypot(X[1], Y[1]) || 1e-6;
+        const kap = (X[1] * Y[2] - Y[1] * X[2]) / (sp * sp * sp), off = X[0] < 0 || X[0] > W || Y[0] < 0 || Y[0] > H;
+        const top = off ? SPEED * 1.6 : SPEED;   // hurry only when coming home from off the block
+        o.push({ x: X[0], y: Y[0], h: Math.atan2(Y[1], X[1]), k: kap, s: 0, v: Math.min(top, Math.sqrt(GRIP * sc / (Math.abs(kap) + 1e-6)), TURN * 0.8 / (Math.abs(kap) + 1e-6)) });
+      }
+    }
+    for (let i = 1; i < o.length; i++) o[i].s = o[i - 1].s + Math.hypot(o[i].x - o[i - 1].x, o[i].y - o[i - 1].y);
+    o[o.length - 1].v = 0;   // never reached: the route is extended long before
+    for (let i = o.length - 2; i >= 0; i--) o[i].v = Math.min(o[i].v, Math.sqrt(o[i + 1].v ** 2 + 2 * BRAKE * 0.7 * sc * (o[i + 1].s - o[i].s)));   // brake in good time for the bend ahead
+    return o;
+  }
+  const PER = 4;   // samples per control point, as above
+  function finish(P, goalAt, fixed) { relax(P, fixed, goalAt); const r = sample(P); r.P = P; r.goalAt = goalAt; return r; }
+  function addLegs(P, goalAt, i) {   // on from the last control point, through goal i and the ones after it
+    while (goalAt.length < HORIZON) { P.push(...leg(P[P.length - 1], goals[i])); goalAt.push({ i, k: P.length - 1 }); i = nextGoal(i); }
+  }
+  function planFresh() {   // from wherever the rover has been left
+    const P = [[rover.x, rover.y]], goalAt = [];
+    if (costAt(rover.x, rover.y) === Infinity) {   // off the block (hand-driven down the page), or right up against a node: head for the nearest free spot first
+      const [gx, gy] = nearestFree(Math.floor(rover.x / PC), Math.floor(rover.y / PC)), q = [(gx + 0.5) * PC, (gy + 0.5) * PC];
+      const m = Math.max(1, Math.round(Math.hypot(q[0] - rover.x, q[1] - rover.y) / (8 * sc)));
+      for (let k = 1; k <= m; k++) P.push([rover.x + (q[0] - rover.x) * k / m, rover.y + (q[1] - rover.y) * k / m]);
+    }
+    addLegs(P, goalAt, goalI);
+    route = finish(P, goalAt, 1); routeI = 0; routeT = simT;
+  }
+  function planOn() {   // a goal has just been reached: keep what is under the rover and just ahead, and look one goal further
+    const old = route, cut0 = Math.max(0, Math.floor(routeI / PER) - 3), P = old.P.slice(cut0).map(p => [p[0], p[1]]);
+    const goalAt = old.goalAt.slice(1).map(g => ({ i: g.i, k: g.k - cut0, back: g.back })), fixed = Math.floor(routeI / PER) - cut0 + 7;
+    addLegs(P, goalAt, nextGoal(goalAt[goalAt.length - 1].i));
+    route = finish(P, goalAt, fixed); routeI -= cut0 * PER; routeT = simT;
   }
 
   // ---- the live occupancy map (10 cm cells, drawn faintly under the points) ----
@@ -382,8 +449,11 @@
   function pushEgg(x, y, t) { ex[eHead] = x; ey[eHead] = y; et[eHead] = t; eHead = (eHead + 1) % EN; if (eHead === eTail) eTail = (eTail + 1) % EN; }
 
   // ---- the rover ----
-  const rover = { x: 0, y: 0, vx: 0, vy: 0, heading: Math.PI / 2, manual: false, lastInput: -1e9 };
-  let goalI = 0, route = null, routeI = 0, replanT = 0, aligning = false, cameFrom = -1;
+  // It moves the way it points: v is its speed along its heading (px/s) and w how fast it is turning (rad/s). Both have
+  // to build up and die away, as they do for something with weight and motors. The wheels roll by what each side covers.
+  const rover = { x: 0, y: 0, v: 0, w: 0, heading: Math.PI / 2, left: 0, right: 0, manual: false, lastInput: -1e9 };
+  const ACCEL = 48, BRAKE = 70, GRIP = 52, TURN = 2.2, SPIN_UP = 9;   // px/s² (at full size), sideways px/s², rad/s, rad/s²
+  let goalI = 0, route = null, routeI = 0, routeT = 0, pivot = false;
   const keys = new Set();
   const stick = { x: 0, y: 0, on: false };   // thumbstick vector, unit-ish, for touch driving
   let scrollCarry = 0;                        // sub-pixel remainder of the page-follow scroll
@@ -392,6 +462,20 @@
   const nextGoal = i => i + 1 < goals.length ? i + 1 : openN;
   if (showRoute) { window.lidarRover = rover; window.lidarGoals = () => goals; window.lidarPlan = () => route; }
 
+  const slew = (from, to, up, down, dt) => {   // towards a target no faster than it can speed up or slow down
+    const lim = (Math.abs(to) > Math.abs(from) && from * to >= 0 ? up : down) * dt;
+    return from + Math.max(-lim, Math.min(lim, to - from));
+  };
+  function roll(v, w, acc, brake, spinUp, dt) {   // one step of the body: speeds change gradually, and it only ever moves along its heading
+    rover.v = slew(rover.v, v, acc, brake, dt); rover.w = slew(rover.w, w, spinUp, spinUp * 1.4, dt);
+    const h = rover.heading + rover.w * dt / 2, x = rover.x + Math.cos(h) * rover.v * dt, y = rover.y + Math.sin(h) * rover.v * dt;
+    rover.heading = wrap(rover.heading + rover.w * dt); rover.x = x; rover.y = y;
+    keepOutOfNodes();
+    // held up by a node or the edge of the page: it only keeps the speed it really made, so it leans and slides round, or stops
+    if (rover.x !== x || rover.y !== y) { const got = rover.v + ((rover.x - x) * Math.cos(h) + (rover.y - y) * Math.sin(h)) / dt; rover.v = rover.v > 0 ? Math.max(0, Math.min(rover.v, got)) : Math.min(0, Math.max(rover.v, got)); }
+    const half = ROVER.wid * 0.55;
+    rover.left += (rover.v + rover.w * half) * dt; rover.right += (rover.v - rover.w * half) * dt;
+  }
   function keepOutOfNodes() {
     for (const q of nodes) {
       const dx = rover.x - q.x, dy = rover.y - q.y, d = Math.hypot(dx, dy) || 1e-6, keep = R + ROVER.r + 2;
@@ -410,24 +494,20 @@
       rover.manual = false;
       let best = openN, bd = Infinity;
       for (let i = openN; i < goals.length; i++) { const d = Math.hypot(goals[i][0] - rover.x, goals[i][1] - rover.y); if (d < bd) { bd = d; best = i; } }
-      goalI = nextGoal(best); cameFrom = best; route = null; aligning = false; yawOf = [];
+      goalI = nextGoal(best); route = null;
     }
     if (rover.manual) {
-      let sp = fwd * SPEED * 1.5;
-      rover.heading += turn * 2.6 * dt;
+      let v = fwd * SPEED * 1.5, w = turn * 2.6;
       if (stick.on) {   // thumbstick: swing towards the direction of the thumb, speed from how far it is pushed
         const mag = Math.min(1, Math.hypot(stick.x, stick.y));
+        v = w = 0;
         if (mag > 0.15) {
           const dh = wrap(Math.atan2(stick.y, stick.x) - rover.heading);
-          rover.heading += Math.max(-3.2 * dt, Math.min(3.2 * dt, dh));
-          sp = SPEED * 1.5 * mag * Math.max(0.25, Math.cos(dh));
+          w = Math.max(-3.2, Math.min(3.2, dh * 5));
+          v = SPEED * 1.5 * mag * Math.max(0, Math.cos(dh));
         }
       }
-      const k = 1 - Math.exp(-dt * 6);
-      rover.vx += (Math.cos(rover.heading) * sp - rover.vx) * k;
-      rover.vy += (Math.sin(rover.heading) * sp - rover.vy) * k;
-      rover.x += rover.vx * dt; rover.y += rover.vy * dt;
-      keepOutOfNodes();
+      roll(v, w, 150 * sc, 190 * sc, 16, dt);
       if (fwd || turn || stick.on) {   // keep a hand-driven rover in view: scroll the page along with it
         const vy = rover.y - view.y0, m = 90;
         scrollCarry += vy < m ? vy - m : vy > VH - m ? vy - (VH - m) : 0;
@@ -436,37 +516,30 @@
       }
       return;
     }
-    // autopilot: drive to the goal, turn on the spot to face its arrow, then take the next one. On the way it replans
-    // once a second from wherever it is (but not in the last stretch, where a fresh plan could double back)
-    const g = goals[goalI], dG = Math.hypot(g[0] - rover.x, g[1] - rover.y);
-    if (aligning) {
-      const err = wrap(goalYaw(goalI) - rover.heading);
-      rover.heading = wrap(rover.heading + Math.max(-1, Math.min(1, err * 3)) * dt);
-      rover.vx = rover.vy = 0;
-      if (Math.abs(err) < 0.03) { aligning = false; delete yawOf[goalI]; cameFrom = goalI; goalI = nextGoal(goalI); route = null; }
+    // autopilot: follow the route, and plan on past each goal as it is reached
+    if (!route) {
+      planFresh();
+      if (!simT) rover.heading = route[0].h;   // on load it starts off already facing the right way
+      pivot = Math.abs(wrap(route[Math.min(route.length - 1, 12)].h - rover.heading)) > 1;   // facing the wrong way: turn round first
+    }
+    if (routeI >= route.goalAt[0].k * PER) { goalI = route.goalAt[1].i; planOn(); }
+    if (pivot) {
+      const err = wrap(route[Math.min(route.length - 1, 12)].h - rover.heading);
+      if (Math.abs(err) < 0.25) pivot = false;
+      roll(0, Math.sign(err) * Math.min(TURN, Math.sqrt(2 * SPIN_UP * 0.5 * Math.abs(err))), ACCEL * sc, BRAKE * sc, SPIN_UP, dt);
       return;
     }
-    replanT -= dt;
-    if (!route || (replanT <= 0 && dG > 50 * sc)) { route = plan(goalI) || route; routeI = 0; replanT = 1; }
-    if (!route) return;
-    let best = routeI, bd = Infinity;
-    for (let i = routeI; i < Math.min(route.length, routeI + 60); i++) { const d = Math.hypot(route[i][0] - rover.x, route[i][1] - rover.y); if (d < bd) { bd = d; best = i; } }
+    let bd = Infinity, best = routeI;
+    for (let i = routeI; i < Math.min(route.length, routeI + 24); i++) { const d = Math.hypot(route[i].x - rover.x, route[i].y - rover.y); if (d < bd) { bd = d; best = i; } }
     routeI = best;
-    if (dG < 4 * sc || (routeI >= route.goalAt - 1 && dG < 16 * sc)) { aligning = true; rover.vx = rover.vy = 0; return; }
-    // regulated pure pursuit: steer along the arc to a point ahead, slower when that arc is tight. The look-ahead
-    // scales with speed (about 30 px at full speed), so on a slow, tight turn it aims close and doesn't cut the corner
-    const look = Math.max(Math.round(10 * sc), Math.min(Math.round(15 * sc), Math.round(Math.hypot(rover.vx, rover.vy) * 0.7 / 2)));
-    const tgt = route[Math.min(route.length - 1, routeI + look)];
-    const Ld = Math.max(8 * sc, Math.hypot(tgt[0] - rover.x, tgt[1] - rover.y));
-    const alpha = wrap(Math.atan2(tgt[1] - rover.y, tgt[0] - rover.x) - rover.heading);
-    const kappa = 2 * Math.sin(alpha) / Ld;
-    const off = rover.y > H || rover.y < 0 || rover.x < 0 || rover.x > W;   // hurry only when coming home from off the block
-    let v = off ? SPEED * 1.6 : Math.max(SPEED * 0.28, SPEED * Math.min(1, 1 / (Math.abs(kappa) * 44 * sc + 1e-9)));
-    if (!off && dG < 40 * sc) v = Math.max(SPEED * 0.18, v * dG / (40 * sc));   // ease into the goal
-    rover.heading = wrap(rover.heading + Math.max(-1.6, Math.min(1.6, v * kappa)) * dt);
-    rover.vx = Math.cos(rover.heading) * v; rover.vy = Math.sin(rover.heading) * v;
-    rover.x += rover.vx * dt; rover.y += rover.vy * dt;
-    keepOutOfNodes();
+    if (bd > 40 * sc) { route = null; return; }   // knocked well off it: plan again from here
+    // steer by the bend of the route a moment ahead (turning takes time to build up), plus a correction for being off to one side or not quite lined up
+    const q = route[best], ahead = Math.max(0, rover.v) * 0.12;
+    let j = best; while (j < route.length - 1 && route[j].s - q.s < ahead) j++;
+    const side = -(rover.x - q.x) * Math.sin(q.h) + (rover.y - q.y) * Math.cos(q.h), skew = wrap(rover.heading - q.h);
+    const v = Math.max(6 * sc, route[j].v * Math.max(0.3, Math.cos(skew)));
+    const w = rover.v * (route[j].k - side * 0.006 / (sc * sc)) - 2.6 * Math.sin(skew);
+    roll(v, Math.max(-TURN, Math.min(TURN, w)), ACCEL * sc, BRAKE * sc, SPIN_UP, dt);
   }
 
   // ---- one step of the simulation ----
@@ -484,7 +557,7 @@
     eggNear = egg.data !== null && Math.abs(rover.y - (egg.y + egg.h / 2)) < VH * 0.85 && Math.abs(rover.x - (egg.x + egg.w / 2)) < VW;
     const x0 = rover.x, y0 = rover.y, h0 = rover.heading;
     driveRover(dt);
-    if (!isFinite(rover.x) || !isFinite(rover.y) || !isFinite(rover.heading)) { rover.x = x0; rover.y = y0; rover.heading = 0; rover.vx = rover.vy = 0; route = null; }
+    if (!isFinite(rover.x) || !isFinite(rover.y) || !isFinite(rover.heading)) { rover.x = x0; rover.y = y0; rover.heading = 0; rover.v = rover.w = 0; route = null; }
     const dh = wrap(rover.heading - h0);
     spinT += dt;
     const P = period(), rate = BEAMS / P, full = P <= FAST * 1.001;
@@ -548,17 +621,19 @@
   }
   function drawPath() {
     if (!route || rover.manual) return;
-    ctx.strokeStyle = col.accent; ctx.globalAlpha = 0.6; ctx.lineWidth = 1.1; ctx.setLineDash([3, 3]);
+    const last = Math.min(route.length - 1, route.goalAt[0].k * PER), s0 = Math.min(last, routeI + Math.round(5 * sc)), g = route[last];
+    const seen = Math.min(1, (simT - routeT) / 0.5);   // a new stretch fades in
+    ctx.strokeStyle = col.accent; ctx.globalAlpha = 0.6 * seen; ctx.lineWidth = 1.1; ctx.setLineDash([3, 3]);
     ctx.beginPath();
-    const last = route.goalAt ?? route.length - 1, s0 = Math.min(last, routeI + Math.round(5 * sc));
-    for (let i = s0; i <= last; i += 2) i === s0 ? ctx.moveTo(route[i][0], route[i][1]) : ctx.lineTo(route[i][0], route[i][1]);
+    for (let i = last; i >= s0; i--) i ===   // drawn back from the goal, so the dashes stay put as the rover eats them up
+      last ? ctx.moveTo(g.x, g.y) : ctx.lineTo(route[i].x, route[i].y);
     ctx.stroke(); ctx.setLineDash([]);
-    const g = goals[goalI], h = goalYaw(goalI), L = 13 * sc;   // the goal pose, as a planner draws it
-    ctx.save(); ctx.translate(g[0], g[1]); ctx.rotate(h);
-    ctx.globalAlpha = 0.9; ctx.fillStyle = col.accent; ctx.lineWidth = 1.4;
+    const L = 13 * sc;   // the pose it will have at the goal, as a planner draws it
+    ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.h);
+    ctx.globalAlpha = 0.9 * seen; ctx.fillStyle = col.accent; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(-L / 2, 0); ctx.lineTo(L / 2 - 3, 0); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(L / 2, 0); ctx.lineTo(L / 2 - 5, -3); ctx.lineTo(L / 2 - 5, 3); ctx.closePath(); ctx.fill();
-    ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(-L / 2, 0, 2, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 0.5 * seen; ctx.beginPath(); ctx.arc(-L / 2, 0, 2, 0, Math.PI * 2); ctx.stroke();
     ctx.restore(); ctx.globalAlpha = 1;
   }
   const beamAlpha = () => { const P = period(); return P >= 0.7 ? 1 : P <= 0.22 ? 0 : (P - 0.22) / 0.48; };
@@ -639,6 +714,11 @@
     const L = ROVER.len / sc, Wd = ROVER.wid / sc;
     ctx.globalAlpha = 1; ctx.fillStyle = '#111';
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) { ctx.beginPath(); ctx.roundRect(sx * L * 0.3 - 3.5, sy * (Wd / 2 + 1) - 2.5, 7, 5, 1.5); ctx.fill(); }
+    ctx.fillStyle = '#5a5a5a';   // treads, so the wheels can be seen to roll (and to turn opposite ways when it spins)
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (let k = 0; k < 2; k++) {
+      const t = ((((sy < 0 ? rover.left : rover.right) / sc / 3 + k) % 2) + 2) % 2;   // two treads 3 px apart, running front to back
+      ctx.fillRect(sx * L * 0.3 + 2.2 - t * 3, sy > 0 ? Wd / 2 : -Wd / 2 - 3, 0.9, 3);
+    }
     let g = ctx.createLinearGradient(0, -Wd / 2, 0, Wd / 2);
     g.addColorStop(0, '#d9d9d6'); g.addColorStop(1, '#9a9a97');
     ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(-L / 2, -Wd / 2, L, Wd, 4); ctx.fill();
@@ -695,10 +775,10 @@
       R = Math.max(9, Math.min(15, bandH * 0.05)) * (sc < 1 ? 0.75 : 1);
       ROVER.len = 22 * sc; ROVER.wid = 15 * sc; ROVER.r = 12 * sc;
       PX_PER_M = ROVER.len / 0.447; RANGE = 12 * PX_PER_M; MAXU = 6 * PX_PER_M; SPEED = 42 * sc;
-      const first = !goals.length;
-      buildScene(); head = tail = 0; eHead = eTail = 0; route = null; aligning = false; yawOf = [];
+      const first = !goals.length || (simT < 3 && !rover.manual);   // fonts arriving can still shift the page just after it opens
+      buildScene(); head = tail = 0; eHead = eTail = 0; route = null;
       if (first) { rover.x = start.x; rover.y = start.y; rover.heading = Math.PI / 2; goalI = 0; }
-      else { let best = openN, bd = Infinity; for (let i = openN; i < goals.length; i++) { const d = Math.hypot(goals[i][0] - rover.x, goals[i][1] - rover.y); if (d < bd) { bd = d; best = i; } } goalI = nextGoal(best); cameFrom = best; }
+      else { let best = openN, bd = Infinity; for (let i = openN; i < goals.length; i++) { const d = Math.hypot(goals[i][0] - rover.x, goals[i][1] - rover.y); if (d < bd) { bd = d; best = i; } } goalI = nextGoal(best); }
     }
     measure(); syncFrame(); placeEgg();
     if (reduced) drawStatic();
