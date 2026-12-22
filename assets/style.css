@@ -215,17 +215,6 @@ body.sub { padding-top: calc(52px + clamp(28px, 6vh, 56px)); }   /* the bar plus
 .card .tile { display: block; aspect-ratio: 3 / 2; background: var(--tile); overflow: hidden; }
 .card .tile img { background: transparent; }
 
-/* Driving hint for the rover */
-/* The driving hint at the foot of the hero; it fades once someone has driven */
-.drive-hint { font-size: 11px; position: absolute; right: var(--gutter); bottom: 0; margin: 0; z-index: 2; text-align: right; line-height: 1.6; pointer-events: none; }
-.drive-hint .how { display: block; }
-@media (max-width: 600px) { .drive-hint { left: var(--gutter); } }
-.drive-hint .how { opacity: .8; transition: opacity .6s; }
-.hero.driven .drive-hint .how { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .drive-hint .how { display: none; } }   /* the rover stays parked then, so there's nothing to drive */
-.drive-hint .coarse { display: none; }
-@media (hover: none) { .drive-hint .fine { display: none; } .drive-hint .coarse { display: inline; } }
-
 /* Thumbstick for driving the rover on touch devices. Hidden until the band is tapped; it then appears
    under the finger, pinned to the screen so it stays put while the page scrolls, and fades once let go. */
 .stick { position: fixed; left: 0; top: 0; width: 76px; height: 76px; margin: -38px 0 0 -38px; z-index: 4;
@@ -247,7 +236,6 @@ main:has(> .project), main > .project { flex: 1 0 auto; display: flex; flex-dire
 /* Page width: content stops growing at --page and sits in the middle; the bar lines its name and icons up with it */
 .top, .art, .group, .project, .credits, .foot { width: 100%; max-width: var(--page); margin-left: auto; margin-right: auto; }
 .bar { padding-left: max(var(--gutter), calc((100% - var(--page)) / 2 + var(--gutter))); padding-right: max(var(--gutter), calc((100% - var(--page)) / 2 + var(--gutter))); }
-.drive-hint { right: max(var(--gutter), calc((100% - var(--page)) / 2 + var(--gutter))); }
 
 /* Project pages are two columns and nothing else: words on the left, pictures on the right. The words stay put while the pictures scroll. */
 .project .spread { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); align-items: start; }
