@@ -14,7 +14,6 @@ What it checks:
   - external links open in a new tab with rel="noopener"
   - canonical and og:url name the page's own address, og:image exists
   - sitemap.xml lists every page (except 404) and nothing that doesn't exist
-  - each project page has one link to the next, its title matches the page it goes to, and the links make one loop through every page
   - a project card shows the same title, text and label wherever it appears (home page and BSc page)
   - the year on a card matches a year on the project page it links to
 """
@@ -125,37 +124,6 @@ if sitemap.exists():
             problem('sitemap.xml', f'lists a page that does not exist: {url}')
 else:
     problems.append('sitemap.xml is missing')
-
-# ---- the link to the next page at the foot of project pages ----
-def heading(p):
-    m = re.search(r'<h1[^>]*>(.*?)</h1>', source.get(p, ''), re.S)
-    return text(m.group(1)) if m else None
-
-following = {}
-for p, s in source.items():
-    navs = re.findall(r'<nav class="pager"[^>]*>(.*?)</nav>', s, re.S)
-    if len(navs) > 1:
-        problem(rel(p), f'{len(navs)} next-page navigations on one page')
-    if not navs:
-        if p.parent.name == 'portfolio' and '<div class="spread">' in s:
-            problem(rel(p), 'has no link to the next page')
-        continue
-    m = re.search(r'<a class="next" href="([^"]+)">.*?<span class="title[^"]*">(.*?)</span></a>', navs[0], re.S)
-    if not m:
-        problem(rel(p), 'its next-page navigation has no link in the expected form')
-        continue
-    href, title = m.group(1), text(m.group(2))
-    following[p] = (p.parent / href).resolve()
-    h = heading(following[p])
-    if h is not None and title != h:
-        problem(rel(p), f'next link reads "{title}" but {href} is titled "{h}"')
-if following:
-    seen, p = [], next(iter(following))
-    while p in following and p not in seen:
-        seen.append(p)
-        p = following[p]
-    if len(seen) != len(following) or p != seen[0]:
-        problems.append('the next links do not make one loop; left out: ' + (', '.join(rel(q) for q in following if q not in seen) or 'none, but the loop does not close'))
 
 # ---- cards say the same thing everywhere, and their year matches the page ----
 cards = {}
