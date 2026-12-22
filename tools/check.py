@@ -14,7 +14,7 @@ What it checks:
   - external links open in a new tab with rel="noopener"
   - canonical and og:url name the page's own address, og:image exists
   - sitemap.xml lists every page (except 404) and nothing that doesn't exist
-  - each project page has one previous/next navigation, it chains both ways, and each link's title matches the page it goes to
+  - each project page has one link to the next, its title matches the page it goes to, and the links make one loop through every page
   - a project card shows the same title, text and label wherever it appears (home page and BSc page)
   - the year on a card matches a year on the project page it links to
 """
@@ -126,33 +126,36 @@ if sitemap.exists():
 else:
     problems.append('sitemap.xml is missing')
 
-# ---- previous/next navigation at the foot of project pages ----
+# ---- the link to the next page at the foot of project pages ----
 def heading(p):
     m = re.search(r'<h1[^>]*>(.*?)</h1>', source.get(p, ''), re.S)
     return text(m.group(1)) if m else None
 
-pager = {}
+following = {}
 for p, s in source.items():
     navs = re.findall(r'<nav class="pager"[^>]*>(.*?)</nav>', s, re.S)
     if len(navs) > 1:
-        problem(rel(p), f'{len(navs)} previous/next navigations on one page')
-    if re.search(r'>(?:← )?(?:prev|next)(?: →)?</a>', s):
-        problem(rel(p), 'still has an old top-of-page prev/next link')
+        problem(rel(p), f'{len(navs)} next-page navigations on one page')
     if not navs:
+        if p.parent.name == 'portfolio' and '<div class="spread">' in s:
+            problem(rel(p), 'has no link to the next page')
         continue
-    links = {d: (href, text(title)) for d, href, title in re.findall(r'<a class="(prev|next)" href="([^"]+)">.*?<span class="title">(.*?)</span></a>', navs[0], re.S)}
-    pager[p] = links
-    for d, (href, title) in links.items():
-        h = heading((p.parent / href).resolve())
-        if h is not None and title != h:
-            problem(rel(p), f'{d} link reads "{title}" but {href} is titled "{h}"')
-for p, links in pager.items():
-    for d, back in (('next', 'prev'), ('prev', 'next')):
-        if d in links:
-            q = (p.parent / links[d][0]).resolve()
-            other = pager.get(q, {}).get(back)
-            if not other or (q.parent / other[0]).resolve() != p.resolve():
-                problem(rel(p), f'{d} is {links[d][0]}, but that page\'s {back} does not point back here')
+    m = re.search(r'<a class="next" href="([^"]+)">.*?<span class="title[^"]*">(.*?)</span></a>', navs[0], re.S)
+    if not m:
+        problem(rel(p), 'its next-page navigation has no link in the expected form')
+        continue
+    href, title = m.group(1), text(m.group(2))
+    following[p] = (p.parent / href).resolve()
+    h = heading(following[p])
+    if h is not None and title != h:
+        problem(rel(p), f'next link reads "{title}" but {href} is titled "{h}"')
+if following:
+    seen, p = [], next(iter(following))
+    while p in following and p not in seen:
+        seen.append(p)
+        p = following[p]
+    if len(seen) != len(following) or p != seen[0]:
+        problems.append('the next links do not make one loop; left out: ' + (', '.join(rel(q) for q in following if q not in seen) or 'none, but the loop does not close'))
 
 # ---- cards say the same thing everywhere, and their year matches the page ----
 cards = {}
