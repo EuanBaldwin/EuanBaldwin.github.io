@@ -153,7 +153,7 @@ body.sub { padding-top: calc(52px + clamp(28px, 6vh, 56px)); }   /* the bar plus
 .project .topline { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin: 0 0 .6rem; }
 .project .kicker { margin: 0; }
 .project .kicker a:hover { color: var(--accent); }
-.project h1 { font-size: clamp(36px, 5.4vw, 78px); font-weight: 600; letter-spacing: -0.04em; margin: 0 0 1rem; line-height: 1; max-width: 18ch; text-wrap: balance; }
+.project h1 { font-size: clamp(36px, 4.2vw, 60px); font-weight: 600; letter-spacing: -0.04em; margin: 0 0 1rem; line-height: 1.03; max-width: 18ch; text-wrap: balance; }
 .project .meta { margin: 0 0 clamp(28px, 5vh, 52px); }
 .project h1 a { text-decoration: none; transition: color .15s; }
 .project h1 a:hover { color: var(--accent); }
@@ -213,7 +213,7 @@ body.sub { padding-top: calc(52px + clamp(28px, 6vh, 56px)); }   /* the bar plus
 
 /* Credits */
 .credits { padding: 0 var(--gutter); margin-bottom: clamp(40px, 7vh, 80px); }
-.credits h1 { font-size: clamp(36px, 5.4vw, 78px); font-weight: 600; letter-spacing: -0.04em; line-height: 1; margin: 0 0 clamp(28px, 5vh, 52px); }
+.credits h1 { font-size: clamp(36px, 4.2vw, 60px); font-weight: 600; letter-spacing: -0.04em; line-height: 1; margin: 0 0 clamp(28px, 5vh, 52px); }
 .credits ul { list-style: none; margin: 0; padding: 0; }
 .credits li { max-width: 46rem; margin-bottom: 1rem; font-size: 15px; }
 .credits li a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; text-decoration-color: var(--muted); }
@@ -292,10 +292,16 @@ main:has(> .project), main > .project { flex: 1 0 auto; display: flex; flex-dire
 .card.feature h3 { font-size: clamp(20px, 2vw, 28px); letter-spacing: -0.02em; margin-top: 1rem; }
 .card.feature p { font-size: 15px; max-width: 34em; }
 
-/* Project pages: a big title, then words on the left and a picture on the right, then the story and its figures */
+/* Project pages: the title and summary on the left, level with the top and bottom of the picture on the right; then the story and its figures */
 /* Everything here sits on the home page's four columns */
-.project .head { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); align-items: start; margin-bottom: clamp(40px, 7vh, 72px); }
-.project .head .lede { margin-bottom: 1.25rem; }
+.project .head { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); margin-bottom: clamp(40px, 7vh, 72px); }
+.project .head > div, .project .head > .shot { display: flex; flex-direction: column; }
+.project .head .about { margin-top: auto; }
+.project .head img.crop { flex: 1 0 auto; }   /* a photo grows if the text beside it is taller */
+.project .head:has(figcaption) > div { padding-bottom: calc(.6rem + 1.5 * 13px); }   /* ends level with the picture, not its caption */
+.project .head .about > :last-child { margin-bottom: 0; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); align-items: start; }   /* a single figure stands beside the write-up */
+.pair .entries { grid-auto-flow: row; gap: 1.75rem; }
 .shot { margin: 0; }
 .shot img, .shot video { display: block; width: 100%; height: auto; border-radius: var(--round); background: var(--tile); }
 .shot figcaption { margin-top: .6rem; }
@@ -316,8 +322,10 @@ main:has(> .project), main > .project { flex: 1 0 auto; display: flex; flex-dire
 .shots.n3 { grid-template-columns: repeat(3, 1fr); }
 .shots.n3 .shot > img { aspect-ratio: 16 / 9; object-fit: cover; }
 @media (max-width: 800px) {
-  .project .head, .shots, .shots.n3 { grid-template-columns: minmax(0, 1fr); }
+  .project .head, .pair, .shots, .shots.n3 { grid-template-columns: minmax(0, 1fr); }
   .project .head { gap: 28px; }
+  .project .head:has(figcaption) > div { padding-bottom: 0; }
+  .pair { gap: 40px; }
   .shot.logo { display: none; }   /* a logo says nothing the heading doesn't, and it would push the text down */
 }
 
