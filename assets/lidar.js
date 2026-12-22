@@ -780,7 +780,7 @@
       stickEl.style.top = Math.max(60, Math.min(window.innerHeight - 60, y)) + 'px';
       stickEl.classList.add('show'); hideLater();
     };
-    stickEl.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); clearTimeout(hideTimer); stickEl.setPointerCapture(e.pointerId); stick.on = true; stickEl.classList.add('active'); hero.classList.add('driven'); cursor.on = false; move(e); });
+    stickEl.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); clearTimeout(hideTimer); stickEl.setPointerCapture(e.pointerId); stick.on = true; stickEl.classList.add('active'); cursor.on = false; move(e); });
     stickEl.addEventListener('pointermove', e => { if (stick.on) { e.stopPropagation(); move(e); } });
     const release = () => { stick.on = false; stick.x = stick.y = 0; stickEl.classList.remove('active'); knob.style.transform = ''; hideLater(); };
     stickEl.addEventListener('pointerup', release); stickEl.addEventListener('pointercancel', release);
@@ -800,7 +800,7 @@
   hero.addEventListener('pointerup', e => {
     if (!press || reduced || Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5) return;
     const r = hero.getBoundingClientRect(); press = null;
-    sendTo(e.clientX - r.left, e.clientY - r.top); hero.classList.add('driven');
+    sendTo(e.clientX - r.left, e.clientY - r.top);
   });
   window.addEventListener('pointermove', place);
   window.addEventListener('pointerdown', place);
@@ -825,7 +825,6 @@
     if ((k.length === 1 && 'wasd'.includes(k)) || isArrow) {
       if (document.activeElement && /^(input|textarea|select)$/i.test(document.activeElement.tagName)) return;
       keys.add(k); if (isArrow) e.preventDefault();
-      hero.classList.add('driven');
     }
   });
   window.addEventListener('keyup', e => keys.delete(keyName(e)));
