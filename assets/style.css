@@ -62,6 +62,9 @@ img { display: block; }
 .blurb a:hover sup { color: var(--accent-small); }
 .blurb a:hover, .home:hover { color: var(--accent); }
 .home { font-weight: 600; }
+.home.back { display: inline-flex; align-items: center; gap: .55rem; padding: 10px 0; }
+.home.back svg { flex: none; margin-left: -3px; transition: transform .2s; }   /* the arrow's tip lines up with the text below */
+.home.back:hover svg { transform: translateX(-3px); }
 .utility { display: flex; gap: 1.1rem; align-items: center; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 .utility .icon { display: inline-flex; color: var(--muted); transition: color .2s, transform .2s; padding: 8px; margin: -8px; }   /* 38px hit target, same visual size */
@@ -297,8 +300,8 @@ main:has(> .project), main > .project { flex: 1 0 auto; display: flex; flex-dire
   .shot.logo { display: none; }   /* a logo says nothing the heading doesn't, and it would push the text down */
 }
 
-/* Opening a project carries its picture across from the tile; browsers without this just load the page */
+/* Opening a project carries its picture across from the tile; browsers without this just load the page.
+   The rule that turns it on is in each page's <head>, so it is there in time when going back. */
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
   ::view-transition-group(*) { animation-duration: .35s; animation-timing-function: cubic-bezier(.2, 0, 0, 1); }
 }
