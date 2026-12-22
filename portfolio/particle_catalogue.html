@@ -7,11 +7,11 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Particle catalogue in C++ · Euan Baldwin</title>
-<meta name="description" content="The Standard Model as a C++ codebase: a catalogue of the particles, built to show modern object-oriented practice on a physics problem.">
+<meta name="description" content="An object-oriented C++ catalogue of the Standard Model particles.">
 <link rel="canonical" href="https://euanbaldwin.github.io/portfolio/particle_catalogue.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Particle catalogue in C++ · Euan Baldwin">
-<meta property="og:description" content="The Standard Model as a C++ codebase: a catalogue of the particles, built to show modern object-oriented practice on a physics problem.">
+<meta property="og:description" content="An object-oriented C++ catalogue of the Standard Model particles.">
 <meta property="og:url" content="https://euanbaldwin.github.io/portfolio/particle_catalogue.html">
 <meta property="og:image" content="https://euanbaldwin.github.io/assets/img/og-lidar.png">
 <meta property="og:image:width" content="1200">
@@ -58,19 +58,19 @@
   <p class="meta small">Object-oriented programming · BSc Physics · 2024</p>
   <div class="head">
   <div>
-  <p class="lede">The Standard Model as a C++ codebase: a catalogue of the particles, built to show modern object-oriented practice on a physics problem.</p>
+  <p class="lede">An object-oriented C++ catalogue of the Standard Model particles.</p>
   <p class="links"><a href="https://github.com/EuanBaldwin/cpp-course/blob/main/project-particle-catalogue-EuanBaldwin/report.pdf" target="_blank" rel="noopener">Report on GitHub</a> <span class="sep">·</span> <a href="https://github.com/EuanBaldwin/cpp-course/tree/main/project-particle-catalogue-EuanBaldwin" target="_blank" rel="noopener">Code on GitHub</a></p>
   </div>
-  <figure class="shot"><span style="view-transition-name:p-particle-catalogue" class="plot"><img class="invertible" src="../assets/img/standard-model.webp" width="1200" height="800" alt="Chart of the Standard Model’s quarks, leptons and bosons"></span><figcaption class="small">The particles in the catalogue</figcaption></figure>
+  <figure class="shot"><span style="view-transition-name:p-particle-catalogue" class="plot"><img class="invertible" src="../assets/img/standard-model.webp" width="1200" height="800" alt="Chart of the Standard Model’s quarks, leptons and bosons"></span><figcaption class="small">The Standard Model particles</figcaption></figure>
   </div>
   <dl class="entries">
     <div>
-      <dt>The design</dt>
-      <dd>One general particle, then families (quarks, leptons, bosons), then each particle in turn. Each level adds only what makes it different.</dd>
+      <dt>Design</dt>
+      <dd>A class hierarchy in which quarks, leptons and bosons inherit from a common particle class.</dd>
     </div>
     <div>
-      <dt>The physics</dt>
-      <dd>The code knows some rules, too: if the charges in a decay don’t add up, it marks the decay as invalid and says why.</dd>
+      <dt>Validation</dt>
+      <dd>Each decay is checked for charge conservation, and invalid decays are reported.</dd>
     </div>
   </dl>
   <nav class="pager" aria-label="Neighbouring projects">

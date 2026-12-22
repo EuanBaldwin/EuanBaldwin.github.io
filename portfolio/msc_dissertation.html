@@ -58,29 +58,29 @@
   <p class="meta small">MSc Robotics dissertation · University of Manchester · 2025</p>
   <div class="head">
   <div>
-  <p class="lede">High-fidelity simulation, built in NVIDIA <a href="https://developer.nvidia.com/isaac/sim" target="_blank" rel="noopener">Isaac Sim</a> on <a href="https://www.nvidia.com/en-gb/omniverse/" target="_blank" rel="noopener">Omniverse</a>, combined with probabilistic model checking in <a href="https://www.prismmodelchecker.org/" target="_blank" rel="noopener">PRISM</a>, to test both how well a warehouse inspection robot performs and how it behaves when safety matters.</p>
+  <p class="lede">Simulation in NVIDIA <a href="https://developer.nvidia.com/isaac/sim" target="_blank" rel="noopener">Isaac Sim</a> combined with probabilistic model checking in <a href="https://www.prismmodelchecker.org/" target="_blank" rel="noopener">PRISM</a> to assess the performance and safety of a warehouse inspection robot.</p>
   <p class="links"><a href="10818421.pdf" target="_blank" rel="noopener">Dissertation (PDF)</a></p>
   </div>
   <figure class="shot"><img style="view-transition-name:p-msc-dissertation" src="../assets/img/work/warehouse.webp" width="1600" height="899" alt="A small white wheeled robot driving through a simulated warehouse"><figcaption class="small">The robot in the simulated warehouse</figcaption></figure>
   </div>
   <dl class="entries">
     <div>
-      <dt>The task</dt>
-      <dd>Visit six waypoints in strict order, read the marker at each one, and get back to the dock before the battery runs out.</dd>
+      <dt>Task</dt>
+      <dd>Visit six waypoints in a fixed order, read the marker at each and return to the dock before the battery runs out.</dd>
     </div>
     <div>
-      <dt>The method</dt>
-      <dd>Work out the chance of success twice, independently: once from a formal model, once from 276 simulation runs. Then compare the two.</dd>
+      <dt>Method</dt>
+      <dd>Estimated seven safety and performance measures from a formal model, then compared them with 276 simulated missions.</dd>
     </div>
     <div>
-      <dt>The result</dt>
-      <dd>All seven measures agreed. The model put mission success at 95.8%; the simulation gave 93.8%, close enough to back each other up.</dd>
+      <dt>Result</dt>
+      <dd>The model and simulation agreed on all seven measures. Estimated mission success was 95.8% in the model and 93.8% in simulation.</dd>
     </div>
   </dl>
   <div class="shots n3">
-    <figure class="shot"><img src="../assets/img/work/warehouse-camera.webp" width="900" height="505" alt="Cardboard boxes on a shelf, one carrying a black and white square marker" loading="lazy" decoding="async"><figcaption class="small">Through the robot’s camera</figcaption></figure>
-    <figure class="shot"><img src="../assets/img/work/warehouse-dark.webp" width="900" height="533" alt="The same warehouse with the aisle lights off" loading="lazy" decoding="async"><figcaption class="small">Stress test: aisle lights off</figcaption></figure>
-    <figure class="shot"><img src="../assets/img/work/warehouse-marker.webp" width="900" height="495" alt="A square marker crossed with hazard tape" loading="lazy" decoding="async"><figcaption class="small">Stress test: marker taped over</figcaption></figure>
+    <figure class="shot"><img src="../assets/img/work/warehouse-camera.webp" width="900" height="505" alt="Cardboard boxes on a shelf, one carrying a black and white square marker" loading="lazy" decoding="async"><figcaption class="small">View from the robot’s camera</figcaption></figure>
+    <figure class="shot"><img src="../assets/img/work/warehouse-dark.webp" width="900" height="533" alt="The same warehouse with the aisle lights off" loading="lazy" decoding="async"><figcaption class="small">Test condition: aisle lights off</figcaption></figure>
+    <figure class="shot"><img src="../assets/img/work/warehouse-marker.webp" width="900" height="495" alt="A square marker crossed with hazard tape" loading="lazy" decoding="async"><figcaption class="small">Test condition: obscured marker</figcaption></figure>
   </div>
   <nav class="pager" aria-label="Neighbouring projects">
     <a class="prev" href="nn_zero_to_hero.html"><span class="small">← Previous</span><span class="title">Neural Networks: Zero to Hero</span></a>

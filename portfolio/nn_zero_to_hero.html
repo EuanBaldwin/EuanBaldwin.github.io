@@ -7,11 +7,11 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Neural Networks: Zero to Hero · Euan Baldwin</title>
-<meta name="description" content="Andrej Karpathy’s course, worked through from scratch: micrograd, makemore and a small GPT, written without high-level libraries.">
+<meta name="description" content="Implementations from Andrej Karpathy’s course, building from a small automatic differentiation engine to a GPT.">
 <link rel="canonical" href="https://euanbaldwin.github.io/portfolio/nn_zero_to_hero.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Neural Networks: Zero to Hero · Euan Baldwin">
-<meta property="og:description" content="Andrej Karpathy’s course, worked through from scratch: micrograd, makemore and a small GPT, written without high-level libraries.">
+<meta property="og:description" content="Implementations from Andrej Karpathy’s course, building from a small automatic differentiation engine to a GPT.">
 <meta property="og:url" content="https://euanbaldwin.github.io/portfolio/nn_zero_to_hero.html">
 <meta property="og:image" content="https://euanbaldwin.github.io/assets/img/og-lidar.png">
 <meta property="og:image:width" content="1200">
@@ -58,28 +58,28 @@
   <p class="meta small">Self-directed · 2026</p>
   <div class="head">
   <div>
-  <p class="lede">Andrej Karpathy’s course, worked through from scratch: micrograd, makemore and a small GPT, written without high-level libraries.</p>
+  <p class="lede">Implementations from Andrej Karpathy’s course, building from a small automatic differentiation engine to a GPT.</p>
   <p class="links"><a href="https://github.com/EuanBaldwin/nn-zero-to-hero" target="_blank" rel="noopener">Code on GitHub</a></p>
   </div>
-  <figure class="shot"><img style="view-transition-name:p-nn-zero-to-hero" class="light" src="../assets/img/code-light.svg" width="1200" height="800" alt="Python code for one attention head of a transformer"><img style="view-transition-name:p-nn-zero-to-hero" class="dark" src="../assets/img/code.svg" width="1200" height="800" alt="Python code for one attention head of a transformer"><figcaption class="small">One attention head from the GPT</figcaption></figure>
+  <figure class="shot"><img style="view-transition-name:p-nn-zero-to-hero" class="light" src="../assets/img/code-light.svg" width="1200" height="800" alt="Python code for one attention head of a transformer"><img style="view-transition-name:p-nn-zero-to-hero" class="dark" src="../assets/img/code.svg" width="1200" height="800" alt="Python code for one attention head of a transformer"><figcaption class="small">An attention head from the GPT</figcaption></figure>
   </div>
   <dl class="entries">
     <div>
       <dt>Micrograd</dt>
-      <dd>A tiny engine that works out how to nudge every number in a network to make it better.</dd>
+      <dd>An automatic differentiation engine for training small neural networks.</dd>
     </div>
     <div>
       <dt>Makemore</dt>
-      <dd>A series of models that learn from 32,033 real names, then make up new ones. Mine came up with Khalaysie, Jarynix and Nellara.</dd>
+      <dd>A series of character-level language models trained on 32,033 names to generate new ones.</dd>
     </div>
     <div>
-      <dt>A small GPT</dt>
-      <dd>The same design as the big language models at miniature scale, trained on Shakespeare one character at a time.</dd>
+      <dt>GPT</dt>
+      <dd>A small transformer trained on Shakespeare, one character at a time.</dd>
     </div>
   </dl>
   <div class="shots n2">
-    <figure class="shot"><span class="plot"><img class="invertible" src="../assets/img/work/letter-pairs.webp" width="1200" height="800" alt="A 27 by 27 grid shaded by how common each pair of letters is" loading="lazy" decoding="async"></span><figcaption class="small">How often each letter follows another in the names</figcaption></figure>
-    <figure class="shot"><span class="plot"><img class="invertible" src="../assets/img/work/training-loss.webp" width="1200" height="800" alt="A line falling steeply, then levelling off" loading="lazy" decoding="async"></span><figcaption class="small">Error falling as a makemore model trains</figcaption></figure>
+    <figure class="shot"><span class="plot"><img class="invertible" src="../assets/img/work/letter-pairs.webp" width="1200" height="800" alt="A 27 by 27 grid shaded by how common each pair of letters is" loading="lazy" decoding="async"></span><figcaption class="small">Frequency of each letter pair in the names dataset</figcaption></figure>
+    <figure class="shot"><span class="plot"><img class="invertible" src="../assets/img/work/training-loss.webp" width="1200" height="800" alt="A line falling steeply, then levelling off" loading="lazy" decoding="async"></span><figcaption class="small">Loss during training of a makemore model</figcaption></figure>
   </div>
   <nav class="pager" aria-label="Neighbouring projects">
     <a class="prev" href="technical_ai_safety.html"><span class="small">← Previous</span><span class="title">Technical AI safety course</span></a>

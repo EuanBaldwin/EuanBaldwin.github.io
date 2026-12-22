@@ -7,11 +7,11 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A* path planner · Euan Baldwin</title>
-<meta name="description" content="An A* implementation for a two-dimensional grid, with a PyQt interface for placing obstacles and watching the search run.">
+<meta name="description" content="An implementation of A* search on a two-dimensional grid, with a graphical interface built in PyQt.">
 <link rel="canonical" href="https://euanbaldwin.github.io/portfolio/path_planner.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="A* path planner · Euan Baldwin">
-<meta property="og:description" content="An A* implementation for a two-dimensional grid, with a PyQt interface for placing obstacles and watching the search run.">
+<meta property="og:description" content="An implementation of A* search on a two-dimensional grid, with a graphical interface built in PyQt.">
 <meta property="og:url" content="https://euanbaldwin.github.io/portfolio/path_planner.html">
 <meta property="og:image" content="https://euanbaldwin.github.io/assets/img/og-lidar.png">
 <meta property="og:image:width" content="1200">
@@ -58,19 +58,19 @@
   <p class="meta small">Autonomous Mobile Robots coursework · MSc Robotics · 2025</p>
   <div class="head">
   <div>
-  <p class="lede">An A* implementation for a two-dimensional grid, with a PyQt interface for placing obstacles and watching the search run.</p>
+  <p class="lede">An implementation of A* search on a two-dimensional grid, with a graphical interface built in PyQt.</p>
   <p class="links"><a href="https://github.com/EuanBaldwin/AMR_assignment_2" target="_blank" rel="noopener">Code on GitHub</a></p>
   </div>
-  <figure class="shot"><img style="view-transition-name:p-path-planner" src="../assets/img/work/astar-tool.webp" width="1600" height="1013" alt="The planner’s window: a grid with black walls and a blue route winding from a green square to a red one"><figcaption class="small">The tool finding a route from green to red</figcaption></figure>
+  <figure class="shot"><img style="view-transition-name:p-path-planner" src="../assets/img/work/astar-tool.webp" width="1600" height="1013" alt="The planner’s window: a grid with black walls and a blue route winding from a green square to a red one"><figcaption class="small">A planned route from start (green) to goal (red)</figcaption></figure>
   </div>
   <dl class="entries">
     <div>
-      <dt>How it works</dt>
-      <dd>A* always explores the most promising square next: the one with the lowest distance travelled so far plus straight-line distance left to go. On this grid, that guarantees the shortest route.</dd>
+      <dt>Method</dt>
+      <dd>A* expands the cell with the lowest combined path cost and estimated distance to the goal, which guarantees the shortest route on this grid.</dd>
     </div>
     <div>
-      <dt>The tool</dt>
-      <dd>Draw walls with the mouse, choose a start and an end, and watch the route appear. If there is no way through, it says so.</dd>
+      <dt>Interface</dt>
+      <dd>Users draw obstacles, set the start and goal, and run the search. The tool reports when no route exists.</dd>
     </div>
   </dl>
   <nav class="pager" aria-label="Neighbouring projects">
