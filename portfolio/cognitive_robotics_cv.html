@@ -7,11 +7,11 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Robotic object classification · Euan Baldwin</title>
-<meta name="description" content="Deep-learning pipelines against local-feature ones on the same set of household objects, with Grad-CAM to see what the networks were actually looking at.">
+<meta name="description" content="A comparison of deep learning and local-feature methods for recognising household objects, with Grad-CAM used to interpret the network’s predictions.">
 <link rel="canonical" href="https://euanbaldwin.github.io/portfolio/cognitive_robotics_cv.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Robotic object classification · Euan Baldwin">
-<meta property="og:description" content="Deep-learning pipelines against local-feature ones on the same set of household objects, with Grad-CAM to see what the networks were actually looking at.">
+<meta property="og:description" content="A comparison of deep learning and local-feature methods for recognising household objects, with Grad-CAM used to interpret the network’s predictions.">
 <meta property="og:url" content="https://euanbaldwin.github.io/portfolio/cognitive_robotics_cv.html">
 <meta property="og:image" content="https://euanbaldwin.github.io/assets/img/og-lidar.png">
 <meta property="og:image:width" content="1200">
@@ -58,28 +58,28 @@
   <p class="meta small">Coursework · MSc Robotics · 2025</p>
   <div class="head">
   <div>
-  <p class="lede">Deep-learning pipelines against local-feature ones on the same set of household objects, with <a href="https://arxiv.org/abs/1610.02391" target="_blank" rel="noopener">Grad-CAM</a> to see what the networks were actually looking at.</p>
+  <p class="lede">A comparison of deep learning and local-feature methods for recognising household objects, with <a href="https://arxiv.org/abs/1610.02391" target="_blank" rel="noopener">Grad-CAM</a> used to interpret the network’s predictions.</p>
   <p class="links"><a href="10818421_cognitive_robotics_and_computer_vision_assignment.pdf" target="_blank" rel="noopener">Report (PDF)</a></p>
   </div>
-  <figure class="shot"><img style="view-transition-name:p-cognitive-robotics-cv" src="../assets/img/gradcam.webp" width="1000" height="666" alt="A heat map over a photo of a hand holding an object, brightest on the object"><figcaption class="small">Red marks what the network relied on most</figcaption></figure>
+  <figure class="shot"><img style="view-transition-name:p-cognitive-robotics-cv" src="../assets/img/gradcam.webp" width="1000" height="666" alt="A heat map over a photo of a hand holding an object, brightest on the object"><figcaption class="small">Grad-CAM heat map: red areas had the most influence on the prediction</figcaption></figure>
   </div>
   <dl class="entries">
     <div>
-      <dt>The task</dt>
-      <dd>Tell ten kinds of object apart, from a book to a hairbrush, in 360,000 images taken by a humanoid robot as people showed it things.</dd>
+      <dt>Task</dt>
+      <dd>Classify ten types of household object in 360,000 images captured by a humanoid robot.</dd>
     </div>
     <div>
-      <dt>The method</dt>
-      <dd>Train an older pipeline built on hand-designed features and a modern neural network (ResNet-50) on the same images, tuning both carefully so the comparison is fair.</dd>
+      <dt>Method</dt>
+      <dd>Trained and tuned two approaches on the same images: a support vector machine using hand-designed features, and a ResNet-50 neural network.</dd>
     </div>
     <div>
-      <dt>The result</dt>
-      <dd>The neural network got 94.3% right against 67.7%, cutting errors by 82%.</dd>
+      <dt>Result</dt>
+      <dd>The neural network reached 94.3% accuracy, compared with 67.7% for the support vector machine.</dd>
     </div>
   </dl>
   <div class="shots n2">
-    <figure class="shot"><span class="plot"><img class="invertible" src="../assets/img/work/classify-old.webp" width="1200" height="800" alt="Grid of true against predicted objects, with many mistakes off the diagonal" loading="lazy" decoding="async"></span><figcaption class="small">Older pipeline: 67.7% right. Off the diagonal is a mistake</figcaption></figure>
-    <figure class="shot"><span class="plot"><img class="invertible" src="../assets/img/work/classify-new.webp" width="1200" height="800" alt="The same grid with almost everything on the diagonal" loading="lazy" decoding="async"></span><figcaption class="small">Neural network: 94.3% right</figcaption></figure>
+    <figure class="shot"><span class="plot"><img class="invertible" src="../assets/img/work/classify-old.webp" width="1200" height="800" alt="Grid of true against predicted objects, with many mistakes off the diagonal" loading="lazy" decoding="async"></span><figcaption class="small">Support vector machine: 67.7% accuracy</figcaption></figure>
+    <figure class="shot"><span class="plot"><img class="invertible" src="../assets/img/work/classify-new.webp" width="1200" height="800" alt="The same grid with almost everything on the diagonal" loading="lazy" decoding="async"></span><figcaption class="small">Neural network: 94.3% accuracy</figcaption></figure>
   </div>
   <nav class="pager" aria-label="Neighbouring projects">
     <a class="prev" href="sensor_characterisation.html"><span class="small">← Previous</span><span class="title">Lidar sensor characterisation: RPLIDAR A2M12</span></a>
